@@ -108,10 +108,6 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 .cols .from,.cols .to{font-weight:700;font-size:14px}
 .cols .from{color:var(--from-ink)}
 .cols .to{color:var(--brand)}
-.copy{position:relative}
-.copy.copied{color:transparent!important}
-.copy.copied::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ink)}
-.total .copy.copied::after{color:var(--on-brand)}
 .copy:active{background:var(--tint)}
 .del{min-height:44px;color:var(--muted);font-size:14px}
 .total .line{background:var(--field);border-radius:14px;margin-top:4px;padding-left:4px;min-height:48px}
@@ -129,7 +125,7 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 #sendAll{min-height:52px;border-radius:26px;padding:0 20px;background:var(--from);color:var(--from-ink);font-weight:700}
 .primary{min-height:52px;border-radius:26px;font-weight:700;font-size:17px;background:var(--brand);color:var(--on-brand)}
 #toast{position:fixed;inset:auto 0 calc(80px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:#06140f;color:#fff;border-radius:24px;padding:2px 8px 2px 20px;font-size:15px;box-shadow:0 8px 28px #0006;display:flex;align-items:center;gap:6px;min-height:48px;z-index:6}
-#toast.high{bottom:calc(150px + env(safe-area-inset-bottom))} /* พ้นข้อความคัดลอกของระบบ */
+#toast.high{bottom:calc(168px + env(safe-area-inset-bottom))} /* พ้นข้อความคัดลอกของระบบ */
 #toast span{padding-right:12px}
 #toast button{min-height:44px;padding:0 12px;font-weight:700;color:#ffc247}
 
@@ -378,8 +374,7 @@ list.onclick = async e => {
   if (e.target.type === 'date') { try { e.target.showPicker(); } catch { /* เบราว์เซอร์เปิดปฏิทินเอง */ } return; }
   if (!b) return;
   if (b.dataset.copy) {
-    // มือถือหลายรุ่นขึ้นข้อความ "คัดลอกแล้ว" เอง แอปจึงบอกผลที่ปุ่มแทน จะได้ไม่ซ้อนกัน
-    try { await navigator.clipboard.writeText(b.dataset.copy); b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1200); } catch { toast('คัดลอกไม่สำเร็จ'); }
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast(`คัดลอก ${b.dataset.copy} แล้ว`); $('#toast').classList.add('high'); } catch { toast('คัดลอกไม่สำเร็จ'); }
   } else if (b.dataset.shift) {
     j.date = toS((j.date ? toN(j.date) : todayN()) + +b.dataset.shift); changed(j);
   } else if (b.matches('.del')) {
