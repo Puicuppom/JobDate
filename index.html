@@ -367,12 +367,10 @@ function summary(jobs) {
     const c = calc(j, t.rules); if (!c) return '';
     const span = x => `${num(x.from)} - ${num(x.to)}`;
     return [j.name || `งาน ${all.indexOf(j) + 1}`,
-      ...j.phases.map((p, i) => `• ${p.name || `ช่วง ${i + 1}`} (${p.days} วัน) ${span(c.phases[i])}`),
-      ...(j.phases.length > 1 ? [`รวม ${c.total} วัน: ${span({ from: c.start, to: c.end })}`] : [])].join('\n');
+      ...j.phases.map((p, i) => `• ${p.name || `ช่วง ${i + 1}`} (${p.days} วัน)\n${span(c.phases[i])}`),
+      ...(j.phases.length > 1 ? [`• ทั้งหมด (${c.total} วัน)\n${span({ from: c.start, to: c.end })}`] : [])].join('\n');
   }).filter(Boolean);
-  if (!parts.length) return '';
-  const rules = RULES.filter(([k, on]) => t.rules[k] === on).map(x => x[2]).join(', ');
-  return [`📋 ${t.name}`, ...parts, ...(rules ? [`(${rules})`] : [])].join('\n\n');
+  return parts.join('\n\n');
 }
 async function send(jobs) {
   const text = summary(jobs);
