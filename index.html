@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d4a39">
-  <meta name="description" content="คำนวณวันเริ่มงานและวันเสร็จงาน แบ่งได้หลายช่วง ใช้งานออฟไลน์ได้">
+  <meta name="description" content="ใส่วันเริ่มและจำนวนวัน คำนวณวันเสร็จงานให้ แบ่งได้หลายช่วง">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -60,9 +60,6 @@ main{padding:8px 12px 12px;display:grid;gap:14px}
 .name{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 4px;font-weight:700;font-size:18px}
 .name::placeholder{color:inherit;opacity:1}
 .remove{min-height:44px;padding:0 12px;color:var(--red);font-weight:600}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:14px;padding:4px;margin-bottom:8px}
-.seg button{min-height:40px;border-radius:11px;font-weight:500;color:var(--muted)}
-.seg button[aria-pressed=true]{background:var(--tint);color:var(--brand);font-weight:700}
 .datebox{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-bottom:10px}
 .step{border-radius:14px;background:var(--tint);color:var(--brand);font-size:24px;font-weight:600;padding:0;min-height:44px}
 .datepick{position:relative;border:1.5px solid var(--brand);border-radius:14px;text-align:center;padding:5px 4px 6px}
@@ -140,7 +137,7 @@ h2{font-size:20px;font-weight:700}
     <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
     <button type="button" class="row" id="openTypes"><span>ประเภทงาน</span><b><span id="typeCount"></span> ›</b></button>
   </section>
-  <p class="hint">แตะวันที่ในช่องเพื่อคัดลอก</p>
+  <p class="hint">แตะวันที่ในช่องเริ่ม/เสร็จเพื่อคัดลอก</p>
   <main id="list"></main>
   <button type="button" id="clearAll" hidden>ลบทั้งหมด</button>
   <div class="bottom"><button type="button" class="primary" id="addJob">+ เพิ่มงาน</button></div>
@@ -165,7 +162,7 @@ const fmt = n => { const d = new Date(n * DAY); return `${WD[d.getUTCDay()]} ${d
 const num = n => { const [, m, d] = toS(n).split('-'); return `${d}/${m}/${year(n)}`; }; // รูปแบบที่คัดลอก
 
 /* ---------- คำนวณช่วงงาน ----------
-   mode 'start' = date คือวันเริ่ม, mode 'end' = date คือวันเสร็จ (คำนวณย้อนกลับ)
+   date คือวันเริ่ม (mode 'end' มีเฉพาะข้อมูลเวอร์ชันเก่า ใช้ตอนแปลงใน load)
    cfg: countStart นับวันเริ่มเป็นวันที่ 1, skipSat/skipSun ข้ามวันหยุด */
 function calc(job, cfg) {
   if (!job.date || !job.phases.length || job.phases.some(p => !(p.days > 0))) return null;
@@ -194,14 +191,14 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const cleanDays = v => Math.min(MAX_DAYS, Math.max(0, Math.floor(Number(v)) || 0));
 const copyPhases = ps => ps.map(p => ({ name: p.name || '', days: p.days }));
 const samePhases = (x, y) => JSON.stringify(copyPhases(x)) === JSON.stringify(copyPhases(y));
-const newJob = () => ({ id: uid(), name: '', type: S.lastType, mode: 'start', date: toS(todayN()), phases: copyPhases(S.template) });
+const newJob = () => ({ id: uid(), name: '', type: S.lastType, date: toS(todayN()), phases: copyPhases(S.template) });
 
 function migrate(old) {
   const p = (a, b) => (cleanDays(b) ? [a, b] : [a]).map(d => ({ days: cleanDays(d) }));
   S.countStart = old.countStart !== false;
   if (cleanDays(old.allDays1 || old.allDays)) S.template = p(old.allDays1 || old.allDays, old.allDays2);
   S.jobs = (old.jobs || []).filter(j => j.days1 || j.days || j.days2)
-    .map(j => ({ id: uid(), name: '', mode: 'start', date: j.start || '', phases: p(j.days1 || j.days, j.days2) }));
+    .map(j => ({ id: uid(), name: '', date: j.start || '', phases: p(j.days1 || j.days, j.days2) }));
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('บันทึกไม่สำเร็จ พื้นที่ในเครื่องอาจเต็ม'); }
@@ -212,6 +209,10 @@ function load() {
     if (now) for (const k in S) { if (k in now) S[k] = now[k]; }
     else if (old) migrate(old);
   } catch { /* ข้อมูลเสีย เริ่มใหม่ */ }
+  S.jobs.forEach(j => { // งานเก่าที่เคยใส่วันเสร็จ แปลงเป็นวันเริ่มที่คำนวณได้
+    if (j.mode === 'end') { const c = calc(j, S); if (c) j.date = toS(c.start); }
+    delete j.mode;
+  });
   S.skipSat = S.skipSun = S.skipSat || S.skipSun; // สวิตช์เดียวคุมทั้งเสาร์และอาทิตย์
 }
 
@@ -235,15 +236,13 @@ const copyBtn = (label, n) => `<button type="button" class="copy" data-copy="${n
 const typeOptions = j => `<option value="">กำหนดเอง</option>${S.types.map(t => `<option value="${t.id}"${t.id === j.type ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="+">+ บันทึกช่วงนี้เป็นประเภทใหม่…</option>`;
 
 function card(j, i) {
-  const seg = (m, t) => `<button type="button" data-mode="${m}" aria-pressed="${j.mode === m}">${t}</button>`;
   return `<article class="card" data-id="${j.id}">
     <div class="card-head"><input class="name" maxlength="80" value="${esc(j.name)}" placeholder="งาน ${i + 1}" aria-label="ชื่องาน ${i + 1}" enterkeyhint="done">
       <button type="button" class="remove" aria-label="ลบงาน ${i + 1}">ลบ</button></div>
     <label class="type"><span>ประเภทงาน</span><select aria-label="ประเภทงาน ${i + 1}">${typeOptions(j)}</select></label>
-    <div class="seg" role="group" aria-label="วิธีคำนวณ">${seg('start', 'รู้วันเริ่ม')}${seg('end', 'รู้วันเสร็จ')}</div>
     <div class="datebox">
       <button type="button" class="step" data-shift="-1" aria-label="ถอยหนึ่งวัน">−</button>
-      <label class="datepick"><small>${j.mode === 'end' ? 'วันเสร็จ' : 'วันเริ่ม'} · แตะเพื่อเลือก</small><strong></strong><input type="date" aria-label="เลือกวันที่"></label>
+      <label class="datepick"><small>วันเริ่ม · แตะเพื่อเลือก</small><strong></strong><input type="date" aria-label="เลือกวันที่"></label>
       <button type="button" class="step" data-shift="1" aria-label="เดินหน้าหนึ่งวัน">+</button>
     </div>
     ${j.phases.map((p, k) => `<div class="phase" style="--c:var(--p${k % 6})" data-i="${k}"><div class="phase-row">
@@ -310,10 +309,6 @@ list.onclick = async e => {
   } else if (b.dataset.d) {
     const p = phaseAt(e, j); p.days = Math.max(1, cleanDays(p.days + +b.dataset.d));
     b.closest('.phase').querySelector('.p-days').value = p.days; changed(j);
-  } else if (b.dataset.mode && b.dataset.mode !== j.mode) {
-    const c = calc(j, S); // สลับวิธีโดยวันที่ที่คำนวณไว้ไม่เปลี่ยน
-    if (c) j.date = toS(b.dataset.mode === 'end' ? c.end : c.start);
-    j.mode = b.dataset.mode; render();
   } else if (b.matches('.del')) {
     j.phases.splice(b.closest('.phase').dataset.i, 1); render(); changed(j);
   } else if (b.matches('.add-phase')) {
