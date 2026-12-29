@@ -18,103 +18,21 @@
 <body>
   <header class="top">
     <div class="top-in">
-      <img src="icon.svg" alt="" width="44" height="44">
-      <div class="top-text">
-        <h1>JobDate</h1>
-        <p id="today"></p>
-      </div>
-      <button class="icon-btn" id="openSettings" aria-label="ตั้งค่า">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
-      </button>
-    </div>
-    <div class="tabs" role="group" aria-label="กรองงาน">
-      <button data-filter="open">ยังไม่เสร็จ <b></b></button>
-      <button data-filter="done">เสร็จแล้ว <b></b></button>
-      <button data-filter="all">ทั้งหมด <b></b></button>
+      <img src="icon.svg" alt="" width="36" height="36">
+      <h1>JobDate</h1>
+      <button type="button" id="install" hidden>ติดตั้งแอป</button>
     </div>
   </header>
-
+  <section class="options" aria-label="ตั้งค่าการนับ">
+    <label class="row"><span>ไม่นับเสาร์–อาทิตย์</span><input type="checkbox" class="switch" data-set="weekend"></label>
+    <label class="row"><span>ไม่นับวันเริ่ม</span><input type="checkbox" class="switch" data-set="start"></label>
+    <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
+  </section>
+  <p class="hint">แตะวันที่ในช่องเพื่อคัดลอก</p>
   <main id="list"></main>
-
-  <div class="bottom"><button class="primary" id="addJob">+ เพิ่มงาน</button></div>
-
-  <dialog id="editor" aria-labelledby="edTitle">
-    <form method="dialog" id="edForm" autocomplete="off">
-      <div class="sheet-head">
-        <h2 id="edTitle">เพิ่มงาน</h2>
-        <button type="button" class="icon-btn" data-close aria-label="ปิด">✕</button>
-      </div>
-      <div class="sheet-body">
-        <input id="edName" class="text" maxlength="80" placeholder="ชื่องาน (ไม่ใส่ก็ได้)" aria-label="ชื่องาน" enterkeyhint="done">
-
-        <div class="seg" role="group" aria-label="วิธีคำนวณ">
-          <button type="button" data-mode="start">รู้วันเริ่ม</button>
-          <button type="button" data-mode="end">รู้วันเสร็จ</button>
-        </div>
-
-        <div class="datebox">
-          <button type="button" class="step" id="dayMinus" aria-label="ถอยหนึ่งวัน">−</button>
-          <label class="datepick">
-            <small id="anchorLabel"></small>
-            <strong id="anchorText"></strong>
-            <input type="date" id="edDate" aria-labelledby="anchorLabel">
-          </label>
-          <button type="button" class="step" id="dayPlus" aria-label="เดินหน้าหนึ่งวัน">+</button>
-        </div>
-        <div class="chips" id="quick">
-          <button type="button" data-add="0">วันนี้</button>
-          <button type="button" data-add="1">พรุ่งนี้</button>
-          <button type="button" data-add="7">อีก 7 วัน</button>
-          <button type="button" data-add="30">อีก 30 วัน</button>
-        </div>
-
-        <h3>ช่วงงาน</h3>
-        <div id="edPhases"></div>
-        <button type="button" class="add-phase" id="addPhase">+ เพิ่มช่วง</button>
-
-        <div class="tools" id="edTools">
-          <button type="button" id="edShare">แชร์</button>
-          <button type="button" id="edCopy">ทำซ้ำ</button>
-          <button type="button" id="edDelete" class="danger">ลบงาน</button>
-        </div>
-      </div>
-      <div class="sheet-foot">
-        <div class="result" id="edResult" aria-live="polite"></div>
-        <div class="foot-btns">
-          <button type="button" class="secondary" id="saveNext">บันทึก + เพิ่มอีก</button>
-          <button type="submit" class="primary">บันทึก</button>
-        </div>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="settings" aria-labelledby="setTitle">
-    <div class="sheet-head">
-      <h2 id="setTitle">ตั้งค่า</h2>
-      <button type="button" class="icon-btn" data-close aria-label="ปิด">✕</button>
-    </div>
-    <div class="sheet-body">
-      <h3>การนับวัน</h3>
-      <label class="row"><span>นับวันที่เริ่มเป็นวันที่ 1</span><input type="checkbox" class="switch" data-set="countStart"></label>
-      <label class="row"><span>ไม่นับวันเสาร์</span><input type="checkbox" class="switch" data-set="skipSat"></label>
-      <label class="row"><span>ไม่นับวันอาทิตย์</span><input type="checkbox" class="switch" data-set="skipSun"></label>
-      <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
-
-      <h3>ช่วงงานมาตรฐาน</h3>
-      <p class="hint">งานใหม่จะใส่ช่วงเหล่านี้ให้อัตโนมัติ</p>
-      <div id="setPhases"></div>
-      <button type="button" class="add-phase" id="setAddPhase">+ เพิ่มช่วง</button>
-      <button type="button" class="secondary wide" id="applyAll">ใช้กับทุกงานที่ยังไม่เสร็จ</button>
-
-      <h3>แอป</h3>
-      <button type="button" class="secondary wide" id="install" hidden>ติดตั้งลงหน้าจอหลัก</button>
-      <p class="hint" id="installHint"></p>
-      <button type="button" class="secondary wide danger" id="clearAll">ลบงานทั้งหมด</button>
-      <p class="hint">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น</p>
-    </div>
-  </dialog>
-
-  <div id="toast" popover="manual" role="status"><span></span><button type="button"></button></div>
+  <button type="button" id="clearAll" hidden>ลบทั้งหมด</button>
+  <div class="bottom"><button type="button" class="primary" id="addJob">+ เพิ่มงาน</button></div>
+  <div id="toast" role="status" hidden><span></span><button type="button"></button></div>
   <script src="app.js"></script>
 </body>
 </html>
