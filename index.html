@@ -19,13 +19,13 @@
 :root{
   color-scheme:light;
   --top:#0d4a39;--bg:#edf3f0;--card:#fff;--field:#eef4f1;--ink:#10302a;--muted:#56716a;--line:#dfe9e4;
-  --brand:#0f6a4e;--on-brand:#fff;--tint:#dff1e9;--red:#b3322b;--shadow:0 1px 2px #0d4a3914,0 8px 24px #0d4a3912;
+  --brand:#0f6a4e;--on-brand:#fff;--tint:#dff1e9;--from:#e3edfb;--from-ink:#234f8f;--red:#b3322b;--shadow:0 1px 2px #0d4a3914,0 8px 24px #0d4a3912;
   --p0:#17805f;--p1:#ff8a4c;--p2:#3d8bfd;--p3:#e0a400;--p4:#a45ee5;--p5:#e2557f;
 }
 @media(prefers-color-scheme:dark){:root{
   color-scheme:dark;
   --bg:#0f1a17;--card:#1b2925;--field:#26372f;--ink:#f1f7f4;--muted:#a3b8b0;--line:#2c3e37;
-  --brand:#6fdcb2;--on-brand:#06251b;--tint:#21483b;--red:#ff9b91;--shadow:none;--p0:#4cc79a;
+  --brand:#6fdcb2;--on-brand:#06251b;--tint:#21483b;--from:#243a59;--from-ink:#a9cbff;--red:#ff9b91;--shadow:none;--p0:#4cc79a;
 }}
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -44,6 +44,11 @@ h1,h2,h3,p{margin:0}
 h1{font-size:21px;line-height:1.3;font-weight:700;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .top-in button{min-height:40px;border-radius:20px;padding:0 14px;background:#ffffff1f;font-weight:600;font-size:15px;white-space:nowrap}
 .top-in #install{background:#fff;color:#0d4a39}
+#yearBtn{position:relative;display:grid;grid-template-columns:46px 46px;align-items:center;padding:0 3px;flex:none;color:#cfe6db}
+#yearBtn::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:46px;border-radius:17px;background:#fff;transition:transform .18s}
+#yearBtn[aria-checked=true]::before{transform:translateX(46px)}
+#yearBtn span{position:relative;text-align:center}
+#yearBtn[aria-checked=false] span:first-child,#yearBtn[aria-checked=true] span:last-child{color:#0d4a39;font-weight:700}
 #tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
 #tabs::-webkit-scrollbar{display:none}
 #tabs button{flex:none;min-height:40px;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 16px;border-radius:20px;background:#ffffff1f;color:#e2f2ea;font-weight:500}
@@ -75,25 +80,32 @@ main{padding:0 12px 8px;display:grid;gap:12px}
 .datepick:focus-within{outline:3px solid #ffc247;outline-offset:-2px}
 
 /* ตารางช่วง: หนึ่งช่วงต่อหนึ่งแถว */
-.line{display:grid;grid-template-columns:minmax(0,1fr) 44px 88px 88px 24px;gap:4px;align-items:center;min-height:52px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 38px 90px 90px 20px;gap:5px;align-items:center;min-height:52px}
 .line b{font-weight:500;font-size:15px;line-height:1.2;max-height:2.4em;overflow:hidden}
 .cols{min-height:44px;color:var(--muted);font-size:13px;padding-left:4px}
 .cols span{text-align:center}
 .add-line{min-height:44px;text-align:left;color:var(--brand);font-weight:600;font-size:15px}
 .phase.line{border-top:1px solid var(--line);padding-left:4px}
-.phase.line b{display:flex;align-items:center;gap:8px}
+.phase.line b{display:flex;align-items:center;gap:6px}
 .phase.line b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .line .dates{display:contents}
 .p-days{height:40px;min-width:0;width:100%;padding:0;text-align:center;font-weight:700;font-size:17px;background:var(--field);border-radius:12px;border:0;-moz-appearance:textfield;appearance:textfield}
 .p-days::placeholder{color:var(--muted);opacity:1}
 .p-days::-webkit-inner-spin-button{-webkit-appearance:none}
-.copy{min-height:44px;border-radius:12px;text-align:center;font-size:14.5px;font-weight:600;white-space:nowrap}
+.copy{min-height:44px;border-radius:12px;text-align:center;font-size:14px;font-weight:600;white-space:nowrap}
+.copy.from{background:var(--from);color:var(--from-ink)}
+.copy.to{background:var(--tint);color:var(--brand);font-weight:700}
+.cols .from,.cols .to{font-weight:700;font-size:14px}
+.cols .from{color:var(--from-ink)}
+.cols .to{color:var(--brand)}
 .copy:active{background:var(--tint)}
 .del{min-height:44px;color:var(--muted);font-size:14px}
-.total .line{background:var(--tint);border-radius:14px;margin-top:4px;padding-left:4px;min-height:48px}
+.total .line{background:var(--field);border-radius:14px;margin-top:4px;padding-left:4px;min-height:48px}
 .total .line b{padding-left:4px;font-weight:700}
 .total .line span{text-align:center;font-weight:700;font-size:17px}
-.total .copy{color:var(--brand);font-weight:700}
+.total .copy{font-weight:700;min-height:40px}
+.total .copy.from{background:var(--from-ink);color:var(--card)}
+.total .copy.to{background:var(--brand);color:var(--on-brand)}
 .total p{color:var(--muted);font-size:14px;margin:6px 4px 0}
 #clearAll{display:block;margin:8px auto 0;min-height:48px;padding:0 20px;color:var(--red);font-weight:500}
 @media(prefers-reduced-motion:no-preference){.fresh{animation:fresh 1.2s ease-out}@keyframes fresh{from{box-shadow:0 0 0 3px var(--brand)}to{box-shadow:0 0 0 3px transparent}}}
@@ -134,7 +146,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
 #typeFoot p:empty{display:none}
 #typeSave{flex:1}
 #typeDelete{min-height:52px;padding:0 18px;color:var(--red);font-weight:600}
-@media(max-width:350px){.line{grid-template-columns:minmax(0,1fr) 36px 82px 82px 20px;gap:2px}.copy{font-size:14px}.rules{gap:4px}.rules button{font-size:13px}main,.cat{padding-inline:8px}.card{padding-inline:8px}}
+@media(max-width:350px){.line{grid-template-columns:minmax(0,1fr) 32px 82px 82px 16px;gap:3px}.copy{font-size:13.5px}.rules{gap:4px}.rules button{font-size:13px}main,.cat{padding-inline:8px}.card{padding-inline:8px}}
   </style>
   <title>JobDate – วันเริ่มงาน วันเสร็จงาน</title>
 </head>
@@ -144,7 +156,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
       <img src="icon.svg" alt="" width="32" height="32">
       <h1>JobDate</h1>
       <button type="button" id="install" hidden>ติดตั้ง</button>
-      <button type="button" id="yearBtn"></button>
+      <button type="button" id="yearBtn" role="switch" aria-label="แสดงปีเป็น พ.ศ."><span>ค.ศ.</span><span>พ.ศ.</span></button>
     </div>
     <nav id="tabs" aria-label="หมวดงาน"></nav>
   </header>
@@ -263,7 +275,7 @@ $('#toast button').onclick = () => { $('#toast').hidden = true; toastAction?.();
 const undoTo = () => { const { jobs, types } = S, cur = S.current; return () => { S.jobs = jobs; S.types = types; S.current = cur; render(); }; };
 
 /* ---------- หน้าจอ ---------- */
-const copyBtn = (label, n) => `<button type="button" class="copy" data-copy="${num(n)}" aria-label="คัดลอกวัน${label} ${num(n)}">${num(n)}</button>`;
+const copyBtn = (label, n, cls = label === 'เสร็จ' ? 'to' : 'from') => `<button type="button" class="copy ${cls}" data-copy="${num(n)}" aria-label="คัดลอกวัน${label} ${num(n)}">${num(n)}</button>`;
 const daysInput = (p, k) => `<input class="p-days" type="number" inputmode="numeric" min="1" max="${MAX_DAYS}" value="${p.days || ''}" placeholder="?" aria-label="จำนวนวัน ช่วง ${k + 1}" enterkeyhint="done">`;
 const delBtn = (list, k) => `<button type="button" class="del" aria-label="ลบช่วง ${k + 1}" ${list.length < 2 ? 'hidden' : ''}>✕</button>`;
 
@@ -276,7 +288,7 @@ function card(j, i) {
       <label class="datepick"><small>เริ่ม</small><strong></strong><input type="date" aria-label="เลือกวันเริ่ม"></label>
       <button type="button" class="step" data-shift="1" aria-label="เดินหน้าหนึ่งวัน">+</button>
     </div>
-    <div class="line cols"><button type="button" class="add-line" aria-label="เพิ่มช่วง">+ ช่วง</button><span>วัน</span><span>เริ่ม</span><span>เสร็จ</span></div>
+    <div class="line cols"><button type="button" class="add-line" aria-label="เพิ่มช่วง">+ ช่วง</button><span>วัน</span><span class="from">เริ่ม</span><span class="to">เสร็จ</span></div>
     ${j.phases.map((p, k) => `<div class="phase line" style="--c:var(--p${k % 6})" data-i="${k}"><b>${esc(p.name || `ช่วง ${k + 1}`)}</b>${daysInput(p, k)}<div class="dates"></div>${delBtn(j.phases, k)}</div>`).join('')}
     <div class="total" aria-live="polite"></div>
   </article>`;
@@ -295,8 +307,7 @@ function results(j) {
 function render() {
   if (!inCurrent().length) S.jobs = [...S.jobs, newJob()];
   const jobs = inCurrent(), t = current();
-  $('#yearBtn').textContent = S.buddhist ? 'พ.ศ.' : 'ค.ศ.';
-  $('#yearBtn').setAttribute('aria-label', `แสดงปีเป็น ${S.buddhist ? 'พ.ศ.' : 'ค.ศ.'} แตะเพื่อสลับ`);
+  $('#yearBtn').setAttribute('aria-checked', S.buddhist);
   $('#tabs').innerHTML = S.types.map(x => `<button type="button" data-type="${x.id}" aria-pressed="${x === t}">${esc(x.name)}</button>`).join('') + '<button type="button" data-new>+ หมวด</button>';
   $('#rules').innerHTML = RULES.map(([k, on, text]) => `<button type="button" data-rule="${k}" aria-pressed="${t.rules[k] === on}">${text}</button>`).join('');
   $('#list').innerHTML = jobs.map(card).join('');
