@@ -12,7 +12,118 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="app.css">
+  <style>
+@font-face{font-family:Anuphan;src:url(fonts/anuphan-thai.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;src:url(fonts/anuphan-latin.woff2) format("woff2");font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2212}
+
+:root{
+  color-scheme:light;
+  --top:#0d4a39;--bg:#eaf1ed;--card:#fff;--field:#f1f6f3;--ink:#12332a;--muted:#547067;--line:#d3e0d9;
+  --brand:#0f6a4e;--on-brand:#fff;--tint:#d9ece3;--red:#b3322b;
+  --p0:#17805f;--p1:#ff8a4c;--p2:#3d8bfd;--p3:#e0a400;--p4:#a45ee5;--p5:#e2557f;
+}
+@media(prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --top:#0b2f25;--bg:#0c1a16;--card:#15271f;--field:#1e342b;--ink:#e6f2ec;--muted:#9bb5aa;--line:#2b443a;
+  --brand:#58c79d;--on-brand:#06251b;--tint:#1f4537;--red:#ff9b91;
+  --p0:#35a880;
+}}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font-family:Anuphan,"Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{filter:brightness(.94)}
+:focus-visible{outline:3px solid #ffc247;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+.top{background:var(--top);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;position:sticky;top:0;z-index:5}
+.top-in,.options,main,.hint,.bottom>*{max-width:560px;margin-inline:auto}
+.top-in{display:flex;align-items:center;gap:10px;min-height:44px}
+h1{font-size:21px;line-height:1.2;font-weight:700;flex:1}
+#install{min-height:40px;border-radius:12px;padding:0 14px;background:#fff;color:#0d4a39;font-weight:600;font-size:15px}
+
+.options{background:var(--card);padding:2px 16px}
+@media(min-width:561px){.options{border-radius:0 0 20px 20px}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:500}
+.row+.row{border-top:1px solid var(--line)}
+.switch{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--muted);position:relative;flex:none;margin:0;transition:background .15s;cursor:pointer}
+.switch::before{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch:checked{background:#17805f}
+.switch:checked::before{transform:translateX(20px)}
+.hint{font-size:14px;color:var(--muted);padding:12px 16px 0}
+
+main{padding:8px 12px 12px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:8px 12px 12px;scroll-margin-top:calc(70px + env(safe-area-inset-top));min-width:0}
+.card-head{display:flex;align-items:center;gap:8px}
+.name{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 4px;font-weight:700;font-size:18px}
+.name::placeholder{color:inherit;opacity:1}
+.remove{min-height:44px;padding:0 12px;color:var(--red);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{min-height:40px;border-radius:11px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--tint);color:var(--brand);font-weight:700}
+.datebox{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-bottom:10px}
+.step{border-radius:14px;background:var(--tint);color:var(--brand);font-size:24px;font-weight:600;padding:0;min-height:44px}
+.datepick{position:relative;border:1.5px solid var(--brand);border-radius:14px;text-align:center;padding:5px 4px 6px}
+.datepick small,.copy small{display:block;font-size:13px;color:var(--muted)}
+.datepick strong{display:block;font-size:19px;line-height:1.3}
+.datepick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.datepick:focus-within{outline:3px solid #ffc247;outline-offset:2px}
+.phase{border-left:5px solid var(--c);background:var(--field);border-radius:14px;padding:8px 8px 8px 12px;margin-bottom:8px}
+.phase-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 58px 44px 36px;gap:4px;align-items:center}
+.phase-row b{font-weight:600}
+.p-days{height:44px;min-width:0;width:100%;padding:0;text-align:center;font-weight:700;font-size:19px;background:var(--card);border-radius:12px;border:1.5px solid var(--line);-moz-appearance:textfield;appearance:textfield}
+.p-days::placeholder{color:var(--muted);opacity:1;font-size:15px}
+.p-days::-webkit-inner-spin-button{-webkit-appearance:none}
+.del{height:44px;padding:0;color:var(--muted)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phase .dates{margin-top:8px}
+.dates:empty{display:none}
+.copy{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 10px 6px;min-width:0}
+.copy:active{background:var(--tint)}
+.copy strong{display:block;font-size:18px;line-height:1.3;white-space:nowrap}
+.add-phase{width:100%;min-height:46px;border:1.5px dashed var(--muted);border-radius:14px;font-weight:600;color:var(--brand)}
+.total p{color:var(--muted);font-size:15px;margin:10px 4px 6px}
+.total .copy{background:var(--tint);border-color:transparent}
+.total .copy small{color:var(--ink)}
+#clearAll{display:block;margin:0 auto;min-height:48px;padding:0 20px;color:var(--red);font-weight:600}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+.bottom{position:fixed;inset:auto 0 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}
+.bottom>*{pointer-events:auto;display:block;width:100%}
+.primary{min-height:52px;border-radius:16px;font-weight:700;font-size:17px;background:var(--brand);color:var(--on-brand)}
+#toast{position:fixed;inset:auto 0 calc(84px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:#0a2019;color:#fff;border-radius:14px;padding:4px 6px 4px 16px;font-size:15px;box-shadow:0 8px 28px #0006;display:flex;align-items:center;gap:6px;min-height:48px;z-index:6}
+#toast span{padding-right:10px}
+#toast button{min-height:44px;padding:0 12px;font-weight:700;color:#ffc247}
+@media(prefers-color-scheme:dark){.switch:not(:checked){background:#456358}}
+.type{display:flex;align-items:center;gap:10px;margin:0 4px 8px}
+.type span{color:var(--muted);font-size:15px;flex:none}
+.type select{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit;font-weight:600;padding:0 10px}
+#openTypes{width:100%;padding:0;text-align:left}
+#openTypes b{color:var(--brand);font-weight:600}
+@media(prefers-reduced-motion:no-preference){.fresh{animation:fresh 1.2s ease-out}@keyframes fresh{from{box-shadow:0 0 0 4px #ffc247}to{box-shadow:0 0 0 4px transparent}}}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#03150fa6}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 20px;flex:none}
+h2{font-size:20px;font-weight:700}
+#typeClose{width:44px;height:44px;font-size:18px}
+#typeBody{padding:4px 16px 20px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#typeFoot{border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;flex:none}
+#typeFoot p{width:100%;color:var(--red);font-weight:500}
+#typeFoot p:empty{display:none}
+#typeSave{flex:1}
+#typeDelete{min-height:52px;padding:0 18px;color:var(--red);font-weight:600}
+.note{color:var(--muted);margin-bottom:12px}
+.text{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);padding:0 14px;font-weight:600;margin-bottom:10px}
+.text::placeholder,.p-name::placeholder{color:var(--muted);opacity:1}
+.p-name{height:44px;min-width:0;width:100%;border:0;background:none;padding:0;font-weight:600}
+.type-item{display:block;width:100%;text-align:left;background:var(--field);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.type-item b,.type-item span{display:block}
+.type-item span{color:var(--muted);font-size:15px}
+  </style>
   <title>JobDate – วันเริ่มงาน วันเสร็จงาน</title>
 </head>
 <body>
@@ -27,12 +138,304 @@
     <label class="row"><span>ไม่นับเสาร์–อาทิตย์</span><input type="checkbox" class="switch" data-set="weekend"></label>
     <label class="row"><span>ไม่นับวันเริ่ม</span><input type="checkbox" class="switch" data-set="start"></label>
     <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
+    <button type="button" class="row" id="openTypes"><span>ประเภทงาน</span><b><span id="typeCount"></span> ›</b></button>
   </section>
   <p class="hint">แตะวันที่ในช่องเพื่อคัดลอก</p>
   <main id="list"></main>
   <button type="button" id="clearAll" hidden>ลบทั้งหมด</button>
   <div class="bottom"><button type="button" class="primary" id="addJob">+ เพิ่มงาน</button></div>
+  <dialog id="types" aria-labelledby="typeTitle">
+    <div class="sheet-head"><h2 id="typeTitle">ประเภทงาน</h2><button type="button" id="typeClose" aria-label="ปิด">✕</button></div>
+    <div id="typeBody"></div>
+    <div id="typeFoot" hidden><p id="typeErr" role="alert"></p><button type="button" id="typeDelete">ลบ</button><button type="button" class="primary" id="typeSave">บันทึก</button></div>
+  </dialog>
   <div id="toast" role="status" hidden><span></span><button type="button"></button></div>
-  <script src="app.js"></script>
+  <script>
+'use strict';
+/* ---------- วันที่: เก็บเป็น "YYYY-MM-DD" คำนวณเป็นเลขลำดับวัน (UTC) เพื่อไม่ให้เขตเวลามีผล ---------- */
+const DAY = 864e5, MAX_DAYS = 3650;
+const toN = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+const toS = n => new Date(n * DAY).toISOString().slice(0, 10);
+const todayN = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY; };
+const WD = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const MO = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const dow = n => new Date(n * DAY).getUTCDay();
+const year = n => new Date(n * DAY).getUTCFullYear() + (S.buddhist ? 543 : 0);
+const fmt = n => { const d = new Date(n * DAY); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} ${year(n)}`; };
+const num = n => { const [, m, d] = toS(n).split('-'); return `${d}/${m}/${year(n)}`; }; // รูปแบบที่คัดลอก
+
+/* ---------- คำนวณช่วงงาน ----------
+   mode 'start' = date คือวันเริ่ม, mode 'end' = date คือวันเสร็จ (คำนวณย้อนกลับ)
+   cfg: countStart นับวันเริ่มเป็นวันที่ 1, skipSat/skipSun ข้ามวันหยุด */
+function calc(job, cfg) {
+  if (!job.date || !job.phases.length || job.phases.some(p => !(p.days > 0))) return null;
+  const work = n => !((cfg.skipSat && dow(n) === 6) || (cfg.skipSun && dow(n) === 0));
+  const roll = (n, dir) => { while (!work(n)) n += dir; return n; };
+  const move = (n, k, dir) => { while (k-- > 0) n = roll(n + dir, dir); return n; };
+  const total = job.phases.reduce((a, p) => a + p.days, 0);
+  let start = toN(job.date);
+  if (job.mode === 'end') start = move(roll(start, -1), cfg.countStart ? total - 1 : total, -1);
+  else if (cfg.countStart) start = roll(start, 1);
+  let prev = null;
+  const phases = job.phases.map(p => {
+    const from = prev === null ? start : roll(prev + 1, 1);
+    const to = prev === null ? move(start, cfg.countStart ? p.days - 1 : p.days, 1) : move(prev, p.days, 1);
+    prev = to;
+    return { from, to };
+  });
+  return { start, end: prev, total, phases };
+}
+
+/* ---------- ข้อมูล ---------- */
+const KEY = 'job-planner-v2', OLD_KEY = 'job-planner-v1';
+// template/lastType = ช่วงและประเภทล่าสุดที่ใช้ งานใหม่จะใส่ให้เอง, types = ประเภทงานที่ผู้ใช้สร้าง
+const S = { countStart: true, skipSat: false, skipSun: false, buddhist: false, types: [], template: [{ days: 3 }, { days: 7 }], lastType: '', jobs: [] };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const cleanDays = v => Math.min(MAX_DAYS, Math.max(0, Math.floor(Number(v)) || 0));
+const copyPhases = ps => ps.map(p => ({ name: p.name || '', days: p.days }));
+const samePhases = (x, y) => JSON.stringify(copyPhases(x)) === JSON.stringify(copyPhases(y));
+const newJob = () => ({ id: uid(), name: '', type: S.lastType, mode: 'start', date: toS(todayN()), phases: copyPhases(S.template) });
+
+function migrate(old) {
+  const p = (a, b) => (cleanDays(b) ? [a, b] : [a]).map(d => ({ days: cleanDays(d) }));
+  S.countStart = old.countStart !== false;
+  if (cleanDays(old.allDays1 || old.allDays)) S.template = p(old.allDays1 || old.allDays, old.allDays2);
+  S.jobs = (old.jobs || []).filter(j => j.days1 || j.days || j.days2)
+    .map(j => ({ id: uid(), name: '', mode: 'start', date: j.start || '', phases: p(j.days1 || j.days, j.days2) }));
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('บันทึกไม่สำเร็จ พื้นที่ในเครื่องอาจเต็ม'); }
+}
+function load() {
+  try {
+    const now = JSON.parse(localStorage.getItem(KEY)), old = JSON.parse(localStorage.getItem(OLD_KEY));
+    if (now) for (const k in S) { if (k in now) S[k] = now[k]; }
+    else if (old) migrate(old);
+  } catch { /* ข้อมูลเสีย เริ่มใหม่ */ }
+  S.skipSat = S.skipSun = S.skipSat || S.skipSun; // สวิตช์เดียวคุมทั้งเสาร์และอาทิตย์
+}
+
+/* ---------- ตัวช่วย ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let toastTimer, toastAction;
+function toast(msg, label, action) {
+  const t = $('#toast'), b = t.querySelector('button');
+  t.querySelector('span').textContent = msg;
+  b.hidden = !label; b.textContent = label || ''; toastAction = action;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, label ? 6000 : 1800);
+}
+$('#toast button').onclick = () => { $('#toast').hidden = true; toastAction?.(); };
+
+/* ---------- หน้าจอ ---------- */
+const copyBtn = (label, n) => `<button type="button" class="copy" data-copy="${num(n)}" aria-label="คัดลอกวัน${label} ${num(n)}"><small>${label} · ${WD[dow(n)]}</small><strong>${num(n)}</strong></button>`;
+
+const typeOptions = j => `<option value="">กำหนดเอง</option>${S.types.map(t => `<option value="${t.id}"${t.id === j.type ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}<option value="+">+ บันทึกช่วงนี้เป็นประเภทใหม่…</option>`;
+
+function card(j, i) {
+  const seg = (m, t) => `<button type="button" data-mode="${m}" aria-pressed="${j.mode === m}">${t}</button>`;
+  return `<article class="card" data-id="${j.id}">
+    <div class="card-head"><input class="name" maxlength="80" value="${esc(j.name)}" placeholder="งาน ${i + 1}" aria-label="ชื่องาน ${i + 1}" enterkeyhint="done">
+      <button type="button" class="remove" aria-label="ลบงาน ${i + 1}">ลบ</button></div>
+    <label class="type"><span>ประเภทงาน</span><select aria-label="ประเภทงาน ${i + 1}">${typeOptions(j)}</select></label>
+    <div class="seg" role="group" aria-label="วิธีคำนวณ">${seg('start', 'รู้วันเริ่ม')}${seg('end', 'รู้วันเสร็จ')}</div>
+    <div class="datebox">
+      <button type="button" class="step" data-shift="-1" aria-label="ถอยหนึ่งวัน">−</button>
+      <label class="datepick"><small>${j.mode === 'end' ? 'วันเสร็จ' : 'วันเริ่ม'} · แตะเพื่อเลือก</small><strong></strong><input type="date" aria-label="เลือกวันที่"></label>
+      <button type="button" class="step" data-shift="1" aria-label="เดินหน้าหนึ่งวัน">+</button>
+    </div>
+    ${j.phases.map((p, k) => `<div class="phase" style="--c:var(--p${k % 6})" data-i="${k}"><div class="phase-row">
+      <b>${esc(p.name || `ช่วง ${k + 1}`)}</b>
+      <button type="button" class="step" data-d="-1" aria-label="ลดวัน ช่วง ${k + 1}">−</button>
+      <input class="p-days" type="number" inputmode="numeric" min="1" max="${MAX_DAYS}" value="${p.days || ''}" placeholder="วัน" aria-label="จำนวนวัน ช่วง ${k + 1}" enterkeyhint="done">
+      <button type="button" class="step" data-d="1" aria-label="เพิ่มวัน ช่วง ${k + 1}">+</button>
+      <button type="button" class="del" aria-label="ลบช่วง ${k + 1}" ${j.phases.length < 2 ? 'hidden' : ''}>✕</button></div><div class="dates"></div></div>`).join('')}
+    <button type="button" class="add-phase">+ เพิ่มช่วง</button>
+    <div class="total" aria-live="polite"></div>
+  </article>`;
+}
+/* อัปเดตเฉพาะผลลัพธ์ ช่องที่กำลังพิมพ์จะไม่หลุดโฟกัส */
+function results(j) {
+  const el = $(`.card[data-id="${j.id}"]`), c = calc(j, S);
+  el.querySelector('.datepick strong').textContent = j.date ? fmt(toN(j.date)) : 'เลือกวันที่';
+  el.querySelector('.datepick input').value = j.date;
+  el.querySelectorAll('.phase .dates').forEach((d, i) => {
+    d.innerHTML = c ? copyBtn('เริ่ม', c.phases[i].from) + copyBtn('เสร็จ', c.phases[i].to) : '';
+  });
+  el.querySelector('.total').innerHTML = !c ? '<p>ใส่วันที่และจำนวนวันให้ครบทุกช่วง</p>'
+    : j.phases.length > 1 ? `<p>รวมทั้งงาน ${c.total} วัน</p><div class="dates">${copyBtn('เริ่ม', c.start)}${copyBtn('เสร็จ', c.end)}</div>` : '';
+}
+function render() {
+  if (!S.jobs.length) S.jobs = [newJob()];
+  document.querySelectorAll('[data-set]').forEach(x => {
+    x.checked = { weekend: S.skipSat, start: !S.countStart, buddhist: S.buddhist }[x.dataset.set];
+  });
+  $('#list').innerHTML = S.jobs.map(card).join('');
+  S.jobs.forEach(results);
+  $('#typeCount').textContent = S.types.length ? `${S.types.length} ประเภท` : 'เพิ่ม';
+  $('#clearAll').hidden = S.jobs.length < 2;
+  save();
+}
+const restore = jobs => () => { S.jobs = jobs; render(); };
+const find = e => { const el = e.target.closest('.card'); return el && S.jobs.find(j => j.id === el.dataset.id); };
+const phaseAt = (e, j) => { const el = e.target.closest('.phase'); return el && j.phases[el.dataset.i]; };
+function remember(j) {
+  if (j.phases.every(p => p.days)) { S.template = copyPhases(j.phases); S.lastType = j.type || ''; }
+}
+function changed(j) {
+  // แก้จำนวนวันจนไม่ตรงกับประเภทแล้ว ให้ถือเป็น "กำหนดเอง"
+  const t = S.types.find(x => x.id === j.type);
+  if (!t || !samePhases(t.phases, j.phases)) { j.type = ''; $(`.card[data-id="${j.id}"] select`).value = ''; }
+  results(j); remember(j); save();
+}
+function setType(j, t) { j.type = t.id; j.phases = copyPhases(t.phases); remember(j); render(); }
+
+$('.options').onchange = e => {
+  const k = e.target.dataset.set, on = e.target.checked;
+  if (k === 'weekend') S.skipSat = S.skipSun = on; else if (k === 'start') S.countStart = !on; else S.buddhist = on;
+  S.jobs.forEach(results); save();
+};
+
+const list = $('#list');
+list.onclick = async e => {
+  const j = find(e), b = e.target.closest('button'); if (!j) return;
+  if (e.target.type === 'date') { try { e.target.showPicker(); } catch { /* เบราว์เซอร์เปิดปฏิทินเอง */ } return; }
+  if (!b) return;
+  if (b.dataset.copy) {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast(`คัดลอก ${b.dataset.copy} แล้ว`); } catch { toast('คัดลอกไม่สำเร็จ'); }
+  } else if (b.dataset.shift) {
+    j.date = toS((j.date ? toN(j.date) : todayN()) + +b.dataset.shift); changed(j);
+  } else if (b.dataset.d) {
+    const p = phaseAt(e, j); p.days = Math.max(1, cleanDays(p.days + +b.dataset.d));
+    b.closest('.phase').querySelector('.p-days').value = p.days; changed(j);
+  } else if (b.dataset.mode && b.dataset.mode !== j.mode) {
+    const c = calc(j, S); // สลับวิธีโดยวันที่ที่คำนวณไว้ไม่เปลี่ยน
+    if (c) j.date = toS(b.dataset.mode === 'end' ? c.end : c.start);
+    j.mode = b.dataset.mode; render();
+  } else if (b.matches('.del')) {
+    j.phases.splice(b.closest('.phase').dataset.i, 1); render(); changed(j);
+  } else if (b.matches('.add-phase')) {
+    j.phases.push({ name: '', days: 0 }); j.type = ''; render();
+    [...$(`.card[data-id="${j.id}"]`).querySelectorAll('.p-days')].pop().focus();
+  } else if (b.matches('.remove')) {
+    const before = S.jobs; S.jobs = before.filter(x => x !== j); render(); toast('ลบแล้ว', 'เลิกทำ', restore(before));
+  }
+};
+list.oninput = e => {
+  const j = find(e);
+  if (e.target.matches('.name')) { j.name = e.target.value.trim(); save(); }
+  else if (e.target.matches('.p-days')) { phaseAt(e, j).days = cleanDays(e.target.value); changed(j); }
+};
+list.onchange = e => {
+  const j = find(e);
+  if (e.target.matches('select')) {
+    const v = e.target.value, t = S.types.find(x => x.id === v);
+    if (t) return setType(j, t);
+    e.target.value = j.type || '';
+    if (v === '+') openType(null, j); else { j.type = ''; e.target.value = ''; remember(j); save(); }
+    return;
+  }
+  if (e.target.type !== 'date') return;
+  if (e.target.value) j.date = e.target.value; changed(j);
+};
+list.addEventListener('focusin', e => { if (e.target.matches('.p-days')) e.target.select(); });
+list.addEventListener('focusout', e => { if (e.target.matches('.p-days')) { const p = phaseAt(e, find(e) || { phases: [] }); if (p) e.target.value = p.days || ''; } });
+list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+
+function addJob() {
+  S.jobs = [...S.jobs, newJob()]; render();
+  const el = list.lastElementChild;
+  el.classList.add('fresh'); el.scrollIntoView({ block: 'start' });
+  toast(`เพิ่มงาน ${S.jobs.length} แล้ว`);
+}
+$('#addJob').onclick = addJob;
+$('#clearAll').onclick = () => {
+  if (!confirm(`ลบทั้งหมด ${S.jobs.length} งานใช่ไหม`)) return;
+  const before = S.jobs; S.jobs = []; render(); scrollTo(0, 0); toast(`ลบแล้ว ${before.length} งาน`, 'เลิกทำ', restore(before));
+};
+
+/* ---------- ประเภทงาน ---------- */
+const dlg = $('#types');
+let T, forJob; // T = ประเภทที่กำลังแก้, forJob = งานที่กด "บันทึกเป็นประเภทใหม่"
+function listTypes() {
+  T = null; $('#typeTitle').textContent = 'ประเภทงาน'; $('#typeFoot').hidden = true;
+  $('#typeBody').innerHTML = `${S.types.length ? '' : '<p class="note">สร้างประเภทงานไว้ เช่น “ทาสี” 3 ช่วง ช่วงละกี่วัน แล้วเลือกใช้ในแต่ละงานได้เลย</p>'}
+    ${S.types.map(t => `<button type="button" class="type-item" data-edit="${t.id}"><b>${esc(t.name)}</b><span>${t.phases.length} ช่วง · ${t.phases.map(p => p.days).join(' + ')} วัน</span></button>`).join('')}
+    <button type="button" class="add-phase" data-new>+ เพิ่มประเภทงาน</button>`;
+}
+function openType(t, job) {
+  forJob = job;
+  T = t ? { ...t, phases: copyPhases(t.phases) } : { id: '', name: '', phases: job ? copyPhases(job.phases) : [{ name: '', days: 0 }] };
+  $('#typeTitle').textContent = t ? 'แก้ไขประเภทงาน' : 'เพิ่มประเภทงาน';
+  $('#typeFoot').hidden = false; $('#typeDelete').hidden = !t; $('#typeErr').textContent = '';
+  drawType();
+  if (!dlg.open) dlg.showModal();
+  if (!t) $('#typeName').focus();
+}
+function drawType() {
+  $('#typeBody').innerHTML = `<input id="typeName" class="text" maxlength="40" value="${esc(T.name)}" placeholder="ชื่อประเภทงาน เช่น ทาสี" aria-label="ชื่อประเภทงาน" enterkeyhint="done">
+    ${T.phases.map((p, k) => `<div class="phase" style="--c:var(--p${k % 6})" data-i="${k}"><div class="phase-row">
+      <input class="p-name" maxlength="40" value="${esc(p.name)}" placeholder="ช่วง ${k + 1}" aria-label="ชื่อช่วง ${k + 1}" enterkeyhint="done">
+      <button type="button" class="step" data-d="-1" aria-label="ลดวัน ช่วง ${k + 1}">−</button>
+      <input class="p-days" type="number" inputmode="numeric" min="1" max="${MAX_DAYS}" value="${p.days || ''}" placeholder="วัน" aria-label="จำนวนวัน ช่วง ${k + 1}" enterkeyhint="done">
+      <button type="button" class="step" data-d="1" aria-label="เพิ่มวัน ช่วง ${k + 1}">+</button>
+      <button type="button" class="del" aria-label="ลบช่วง ${k + 1}" ${T.phases.length < 2 ? 'hidden' : ''}>✕</button></div></div>`).join('')}
+    <button type="button" class="add-phase" data-add>+ เพิ่มช่วง</button>`;
+}
+const backType = () => (forJob || !T ? dlg.close() : listTypes());
+$('#openTypes').onclick = () => { forJob = null; listTypes(); dlg.showModal(); };
+$('#typeClose').onclick = backType;
+dlg.addEventListener('cancel', e => { if (T && !forJob) { e.preventDefault(); listTypes(); } });
+$('#typeBody').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('new' in b.dataset) openType(null);
+  else if (b.dataset.edit) openType(S.types.find(t => t.id === b.dataset.edit));
+  else if ('add' in b.dataset) { T.phases.push({ name: '', days: 0 }); drawType(); [...dlg.querySelectorAll('.p-days')].pop().focus(); }
+  else {
+    const i = b.closest('.phase').dataset.i, p = T.phases[i];
+    if (b.matches('.del')) { T.phases.splice(i, 1); drawType(); }
+    else { p.days = Math.max(1, cleanDays(p.days + +b.dataset.d)); b.closest('.phase').querySelector('.p-days').value = p.days; }
+  }
+};
+$('#typeBody').oninput = e => {
+  $('#typeErr').textContent = '';
+  if (e.target.id === 'typeName') { T.name = e.target.value.trim(); return; }
+  const p = T.phases[e.target.closest('.phase').dataset.i];
+  if (e.target.matches('.p-name')) p.name = e.target.value.trim(); else p.days = cleanDays(e.target.value);
+};
+$('#typeBody').addEventListener('focusin', e => { if (e.target.matches('.p-days')) e.target.select(); });
+$('#typeBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+// งานที่คำนวณไว้แล้วไม่เปลี่ยนตาม เพราะอาจลงระบบอื่นไปแล้ว แค่หลุดจากประเภทถ้าไม่ตรงกัน
+function syncTypes() {
+  const ok = (id, ps) => { const t = S.types.find(x => x.id === id); return t && samePhases(t.phases, ps) ? id : ''; };
+  S.jobs.forEach(j => { j.type = ok(j.type, j.phases); });
+  S.lastType = ok(S.lastType, S.template);
+  render();
+}
+$('#typeSave').onclick = () => {
+  const err = !T.name ? 'ใส่ชื่อประเภทงานก่อน' : T.phases.some(p => !p.days) ? 'ใส่จำนวนวันให้ครบทุกช่วง'
+    : S.types.some(t => t.id !== T.id && t.name === T.name) ? 'มีประเภทชื่อนี้แล้ว' : '';
+  if (err) { $('#typeErr').textContent = err; return; }
+  if (T.id) S.types = S.types.map(t => (t.id === T.id ? T : t)); else { T.id = uid(); S.types.push(T); }
+  syncTypes();
+  if (forJob) { setType(forJob, T); dlg.close(); toast(`บันทึกประเภท “${T.name}” แล้ว`); } else listTypes();
+};
+$('#typeDelete').onclick = () => {
+  if (!confirm(`ลบประเภท “${T.name}” ใช่ไหม งานที่คำนวณไว้จะยังอยู่`)) return;
+  S.types = S.types.filter(t => t.id !== T.id); syncTypes(); listTypes();
+};
+
+/* ---------- ติดตั้ง PWA ---------- */
+let installEvent;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('#install').hidden = false; });
+addEventListener('appinstalled', () => { $('#install').hidden = true; });
+$('#install').onclick = async () => { await installEvent.prompt(); $('#install').hidden = true; };
+
+load(); render();
+if (new URLSearchParams(location.search).has('new')) { history.replaceState(null, '', './'); addJob(); }
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  </script>
 </body>
 </html>
