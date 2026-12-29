@@ -117,6 +117,10 @@ h2{font-size:20px;font-weight:700}
 .text{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);padding:0 14px;font-weight:600;margin-bottom:10px}
 .text::placeholder,.p-name::placeholder{color:var(--muted);opacity:1}
 .p-name{height:44px;min-width:0;width:100%;border:0;background:none;padding:0;font-weight:600}
+h3{font-size:16px;font-weight:700;margin:20px 0 2px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.rules button{min-height:44px;border-radius:12px;padding:0 2px;font-size:14px;font-weight:500;background:var(--field);color:var(--muted);border:1.5px solid var(--line);white-space:nowrap}
+.rules button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600}
 .type-item{display:block;width:100%;text-align:left;background:var(--field);border-radius:14px;padding:10px 14px;margin-bottom:8px}
 .type-item b,.type-item span{display:block}
 .type-item span{color:var(--muted);font-size:15px}
@@ -132,10 +136,8 @@ h2{font-size:20px;font-weight:700}
     </div>
   </header>
   <section class="options" aria-label="ตั้งค่าการนับ">
-    <label class="row"><span>ไม่นับเสาร์–อาทิตย์</span><input type="checkbox" class="switch" data-set="weekend"></label>
-    <label class="row"><span>ไม่นับวันเริ่ม</span><input type="checkbox" class="switch" data-set="start"></label>
-    <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
     <button type="button" class="row" id="openTypes"><span>ประเภทงาน</span><b><span id="typeCount"></span> ›</b></button>
+    <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
   </section>
   <p class="hint">แตะวันที่ในช่องเริ่ม/เสร็จเพื่อคัดลอก</p>
   <main id="list"></main>
@@ -185,17 +187,19 @@ function calc(job, cfg) {
 
 /* ---------- ข้อมูล ---------- */
 const KEY = 'job-planner-v2', OLD_KEY = 'job-planner-v1';
-// template/lastType = ช่วงและประเภทล่าสุดที่ใช้ งานใหม่จะใส่ให้เอง, types = ประเภทงานที่ผู้ใช้สร้าง
-const S = { countStart: true, skipSat: false, skipSun: false, buddhist: false, types: [], template: [{ days: 3 }, { days: 7 }], lastType: '', jobs: [] };
+// template/rules/lastType = ช่วง กฎนับวัน และประเภทล่าสุดที่ใช้ งานใหม่จะใส่ให้เอง, types = ประเภทงานที่ผู้ใช้สร้าง
+const S = { rules: { countStart: true, skipSat: false, skipSun: false }, buddhist: false, types: [], template: [{ days: 3 }, { days: 7 }], lastType: '', jobs: [] };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const cleanDays = v => Math.min(MAX_DAYS, Math.max(0, Math.floor(Number(v)) || 0));
 const copyPhases = ps => ps.map(p => ({ name: p.name || '', days: p.days }));
-const samePhases = (x, y) => JSON.stringify(copyPhases(x)) === JSON.stringify(copyPhases(y));
-const newJob = () => ({ id: uid(), name: '', type: S.lastType, date: toS(todayN()), phases: copyPhases(S.template) });
+const copyRules = r => ({ countStart: r.countStart !== false, skipSat: !!r.skipSat, skipSun: !!r.skipSun });
+const setup = x => JSON.stringify([copyPhases(x.phases), copyRules(x.rules)]);
+const RULES = [['countStart', false, 'ไม่นับวันเริ่ม'], ['skipSat', true, 'ไม่นับเสาร์'], ['skipSun', true, 'ไม่นับอาทิตย์']]; // [ชื่อ, ค่าตอนเปิด, ข้อความ]
+const newJob = () => ({ id: uid(), name: '', type: S.lastType, date: toS(todayN()), rules: copyRules(S.rules), phases: copyPhases(S.template) });
 
 function migrate(old) {
   const p = (a, b) => (cleanDays(b) ? [a, b] : [a]).map(d => ({ days: cleanDays(d) }));
-  S.countStart = old.countStart !== false;
+  S.rules = copyRules(old);
   if (cleanDays(old.allDays1 || old.allDays)) S.template = p(old.allDays1 || old.allDays, old.allDays2);
   S.jobs = (old.jobs || []).filter(j => j.days1 || j.days || j.days2)
     .map(j => ({ id: uid(), name: '', date: j.start || '', phases: p(j.days1 || j.days, j.days2) }));
@@ -208,12 +212,13 @@ function load() {
     const now = JSON.parse(localStorage.getItem(KEY)), old = JSON.parse(localStorage.getItem(OLD_KEY));
     if (now) for (const k in S) { if (k in now) S[k] = now[k]; }
     else if (old) migrate(old);
+    if (now && !now.rules) S.rules = copyRules(now); // เวอร์ชันก่อนใช้กฎเดียวกันทุกงาน
   } catch { /* ข้อมูลเสีย เริ่มใหม่ */ }
+  [...S.jobs, ...S.types].forEach(x => { x.rules ??= copyRules(S.rules); });
   S.jobs.forEach(j => { // งานเก่าที่เคยใส่วันเสร็จ แปลงเป็นวันเริ่มที่คำนวณได้
-    if (j.mode === 'end') { const c = calc(j, S); if (c) j.date = toS(c.start); }
+    if (j.mode === 'end') { const c = calc(j, j.rules); if (c) j.date = toS(c.start); }
     delete j.mode;
   });
-  S.skipSat = S.skipSun = S.skipSat || S.skipSun; // สวิตช์เดียวคุมทั้งเสาร์และอาทิตย์
 }
 
 /* ---------- ตัวช่วย ---------- */
@@ -240,6 +245,7 @@ function card(j, i) {
     <div class="card-head"><input class="name" maxlength="80" value="${esc(j.name)}" placeholder="งาน ${i + 1}" aria-label="ชื่องาน ${i + 1}" enterkeyhint="done">
       <button type="button" class="remove" aria-label="ลบงาน ${i + 1}">ลบ</button></div>
     <label class="type"><span>ประเภทงาน</span><select aria-label="ประเภทงาน ${i + 1}">${typeOptions(j)}</select></label>
+    <div class="rules" role="group" aria-label="การนับวัน">${RULES.map(([k, on, t]) => `<button type="button" data-rule="${k}" aria-pressed="${j.rules[k] === on}">${t}</button>`).join('')}</div>
     <div class="datebox">
       <button type="button" class="step" data-shift="-1" aria-label="ถอยหนึ่งวัน">−</button>
       <label class="datepick"><small>วันเริ่ม · แตะเพื่อเลือก</small><strong></strong><input type="date" aria-label="เลือกวันที่"></label>
@@ -257,7 +263,7 @@ function card(j, i) {
 }
 /* อัปเดตเฉพาะผลลัพธ์ ช่องที่กำลังพิมพ์จะไม่หลุดโฟกัส */
 function results(j) {
-  const el = $(`.card[data-id="${j.id}"]`), c = calc(j, S);
+  const el = $(`.card[data-id="${j.id}"]`), c = calc(j, j.rules);
   el.querySelector('.datepick strong').textContent = j.date ? fmt(toN(j.date)) : 'เลือกวันที่';
   el.querySelector('.datepick input').value = j.date;
   el.querySelectorAll('.phase .dates').forEach((d, i) => {
@@ -268,9 +274,7 @@ function results(j) {
 }
 function render() {
   if (!S.jobs.length) S.jobs = [newJob()];
-  document.querySelectorAll('[data-set]').forEach(x => {
-    x.checked = { weekend: S.skipSat, start: !S.countStart, buddhist: S.buddhist }[x.dataset.set];
-  });
+  $('[data-set]').checked = S.buddhist;
   $('#list').innerHTML = S.jobs.map(card).join('');
   S.jobs.forEach(results);
   $('#typeCount').textContent = S.types.length ? `${S.types.length} ประเภท` : 'เพิ่ม';
@@ -281,21 +285,17 @@ const restore = jobs => () => { S.jobs = jobs; render(); };
 const find = e => { const el = e.target.closest('.card'); return el && S.jobs.find(j => j.id === el.dataset.id); };
 const phaseAt = (e, j) => { const el = e.target.closest('.phase'); return el && j.phases[el.dataset.i]; };
 function remember(j) {
-  if (j.phases.every(p => p.days)) { S.template = copyPhases(j.phases); S.lastType = j.type || ''; }
+  if (j.phases.every(p => p.days)) { S.template = copyPhases(j.phases); S.rules = copyRules(j.rules); S.lastType = j.type || ''; }
 }
 function changed(j) {
-  // แก้จำนวนวันจนไม่ตรงกับประเภทแล้ว ให้ถือเป็น "กำหนดเอง"
+  // แก้จำนวนวันหรือกฎนับวันจนไม่ตรงกับประเภทแล้ว ให้ถือเป็น "กำหนดเอง"
   const t = S.types.find(x => x.id === j.type);
-  if (!t || !samePhases(t.phases, j.phases)) { j.type = ''; $(`.card[data-id="${j.id}"] select`).value = ''; }
+  if (!t || setup(t) !== setup(j)) { j.type = ''; $(`.card[data-id="${j.id}"] select`).value = ''; }
   results(j); remember(j); save();
 }
-function setType(j, t) { j.type = t.id; j.phases = copyPhases(t.phases); remember(j); render(); }
+function setType(j, t) { j.type = t.id; j.phases = copyPhases(t.phases); j.rules = copyRules(t.rules); remember(j); render(); }
 
-$('.options').onchange = e => {
-  const k = e.target.dataset.set, on = e.target.checked;
-  if (k === 'weekend') S.skipSat = S.skipSun = on; else if (k === 'start') S.countStart = !on; else S.buddhist = on;
-  S.jobs.forEach(results); save();
-};
+$('.options').onchange = e => { S.buddhist = e.target.checked; S.jobs.forEach(results); save(); };
 
 const list = $('#list');
 list.onclick = async e => {
@@ -304,6 +304,9 @@ list.onclick = async e => {
   if (!b) return;
   if (b.dataset.copy) {
     try { await navigator.clipboard.writeText(b.dataset.copy); toast(`คัดลอก ${b.dataset.copy} แล้ว`); } catch { toast('คัดลอกไม่สำเร็จ'); }
+  } else if (b.dataset.rule) {
+    const k = b.dataset.rule; j.rules[k] = !j.rules[k];
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); changed(j);
   } else if (b.dataset.shift) {
     j.date = toS((j.date ? toN(j.date) : todayN()) + +b.dataset.shift); changed(j);
   } else if (b.dataset.d) {
@@ -354,15 +357,16 @@ $('#clearAll').onclick = () => {
 /* ---------- ประเภทงาน ---------- */
 const dlg = $('#types');
 let T, forJob; // T = ประเภทที่กำลังแก้, forJob = งานที่กด "บันทึกเป็นประเภทใหม่"
+const ruleText = r => RULES.filter(([k, on]) => r[k] === on).map(x => x[2]).join(' · ') || 'นับทุกวัน';
 function listTypes() {
   T = null; $('#typeTitle').textContent = 'ประเภทงาน'; $('#typeFoot').hidden = true;
-  $('#typeBody').innerHTML = `${S.types.length ? '' : '<p class="note">สร้างประเภทงานไว้ เช่น “ทาสี” 3 ช่วง ช่วงละกี่วัน แล้วเลือกใช้ในแต่ละงานได้เลย</p>'}
-    ${S.types.map(t => `<button type="button" class="type-item" data-edit="${t.id}"><b>${esc(t.name)}</b><span>${t.phases.length} ช่วง · ${t.phases.map(p => p.days).join(' + ')} วัน</span></button>`).join('')}
+  $('#typeBody').innerHTML = `${S.types.length ? '' : '<p class="note">สร้างประเภทงานไว้ เช่น “ทาสี” 3 ช่วง ช่วงละกี่วัน และนับวันแบบไหน แล้วเลือกใช้ในแต่ละงานได้เลย</p>'}
+    ${S.types.map(t => `<button type="button" class="type-item" data-edit="${t.id}"><b>${esc(t.name)}</b><span>${t.phases.length} ช่วง · ${t.phases.map(p => p.days).join(' + ')} วัน</span><span>${ruleText(t.rules)}</span></button>`).join('')}
     <button type="button" class="add-phase" data-new>+ เพิ่มประเภทงาน</button>`;
 }
 function openType(t, job) {
   forJob = job;
-  T = t ? { ...t, phases: copyPhases(t.phases) } : { id: '', name: '', phases: job ? copyPhases(job.phases) : [{ name: '', days: 0 }] };
+  T = t ? { ...t, rules: copyRules(t.rules), phases: copyPhases(t.phases) } : { id: '', name: '', rules: copyRules(job ? job.rules : {}), phases: job ? copyPhases(job.phases) : [{ name: '', days: 0 }] };
   $('#typeTitle').textContent = t ? 'แก้ไขประเภทงาน' : 'เพิ่มประเภทงาน';
   $('#typeFoot').hidden = false; $('#typeDelete').hidden = !t; $('#typeErr').textContent = '';
   drawType();
@@ -377,7 +381,9 @@ function drawType() {
       <input class="p-days" type="number" inputmode="numeric" min="1" max="${MAX_DAYS}" value="${p.days || ''}" placeholder="วัน" aria-label="จำนวนวัน ช่วง ${k + 1}" enterkeyhint="done">
       <button type="button" class="step" data-d="1" aria-label="เพิ่มวัน ช่วง ${k + 1}">+</button>
       <button type="button" class="del" aria-label="ลบช่วง ${k + 1}" ${T.phases.length < 2 ? 'hidden' : ''}>✕</button></div></div>`).join('')}
-    <button type="button" class="add-phase" data-add>+ เพิ่มช่วง</button>`;
+    <button type="button" class="add-phase" data-add>+ เพิ่มช่วง</button>
+    <h3>การนับวันของประเภทนี้</h3>
+    ${RULES.map(([k, on, t]) => `<label class="row"><span>${t}</span><input type="checkbox" class="switch" data-rule="${k}"${T.rules[k] === on ? ' checked' : ''}></label>`).join('')}`;
 }
 const backType = () => (forJob || !T ? dlg.close() : listTypes());
 $('#openTypes').onclick = () => { forJob = null; listTypes(); dlg.showModal(); };
@@ -397,6 +403,7 @@ $('#typeBody').onclick = e => {
 $('#typeBody').oninput = e => {
   $('#typeErr').textContent = '';
   if (e.target.id === 'typeName') { T.name = e.target.value.trim(); return; }
+  if (e.target.dataset.rule) { const k = e.target.dataset.rule; T.rules[k] = !T.rules[k]; return; }
   const p = T.phases[e.target.closest('.phase').dataset.i];
   if (e.target.matches('.p-name')) p.name = e.target.value.trim(); else p.days = cleanDays(e.target.value);
 };
@@ -404,9 +411,9 @@ $('#typeBody').addEventListener('focusin', e => { if (e.target.matches('.p-days'
 $('#typeBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
 // งานที่คำนวณไว้แล้วไม่เปลี่ยนตาม เพราะอาจลงระบบอื่นไปแล้ว แค่หลุดจากประเภทถ้าไม่ตรงกัน
 function syncTypes() {
-  const ok = (id, ps) => { const t = S.types.find(x => x.id === id); return t && samePhases(t.phases, ps) ? id : ''; };
-  S.jobs.forEach(j => { j.type = ok(j.type, j.phases); });
-  S.lastType = ok(S.lastType, S.template);
+  const ok = (id, x) => { const t = S.types.find(y => y.id === id); return t && setup(t) === setup(x) ? id : ''; };
+  S.jobs.forEach(j => { j.type = ok(j.type, j); });
+  S.lastType = ok(S.lastType, { phases: S.template, rules: S.rules });
   render();
 }
 $('#typeSave').onclick = () => {
