@@ -65,6 +65,7 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 .name{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;font-weight:700;font-size:18px}
 .name::placeholder{color:inherit;opacity:1}
 .remove{min-height:44px;padding-left:16px;color:var(--red);font-weight:500;font-size:15px}
+.send{min-height:44px;padding:0 12px;color:var(--from-ink);font-weight:600;font-size:15px}
 .datebox{display:grid;grid-template-columns:48px 1fr 48px;background:var(--field);border-radius:16px}
 .datebox .step{background:none;min-height:48px}
 .step{border-radius:12px;background:var(--tint);color:var(--brand);font-size:24px;font-weight:500;min-height:44px}
@@ -106,7 +107,8 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 @media(prefers-reduced-motion:no-preference){.fresh{animation:fresh 1.2s ease-out}@keyframes fresh{from{box-shadow:0 0 0 3px var(--brand)}to{box-shadow:0 0 0 3px transparent}}}
 
 .bottom{position:fixed;inset:auto 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
-.bottom>*{pointer-events:auto;display:block;width:100%}
+.bottom>*{pointer-events:auto;display:grid;grid-template-columns:auto 1fr;gap:8px}
+#sendAll{min-height:52px;border-radius:26px;padding:0 20px;background:var(--from);color:var(--from-ink);font-weight:700}
 .primary{min-height:52px;border-radius:26px;font-weight:700;font-size:17px;background:var(--brand);color:var(--on-brand)}
 #toast{position:fixed;inset:auto 0 calc(80px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;max-width:calc(100% - 32px);background:#06140f;color:#fff;border-radius:24px;padding:2px 8px 2px 20px;font-size:15px;box-shadow:0 8px 28px #0006;display:flex;align-items:center;gap:6px;min-height:48px;z-index:6}
 #toast span{padding-right:12px}
@@ -141,6 +143,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
 #typeFoot p:empty{display:none}
 #typeSave{flex:1}
 #typeDelete{min-height:52px;padding:0 18px;color:var(--red);font-weight:600}
+@media(max-width:374px){.line{grid-template-columns:minmax(0,1fr) 34px 83px 83px 18px;gap:4px}.copy{font-size:13.5px}}
 @media(max-width:350px){.line{grid-template-columns:minmax(0,1fr) 32px 82px 82px 16px;gap:3px}.copy{font-size:13.5px}main{padding-inline:8px}.card{padding-inline:8px}}
   </style>
   <title>JobDate – วันเริ่มงาน วันเสร็จงาน</title>
@@ -160,7 +163,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
   </header>
   <main id="list"></main>
   <button type="button" id="clearAll" hidden>ลบทั้งหมดในหมวดนี้</button>
-  <div class="bottom"><button type="button" class="primary" id="addJob">+ เพิ่มงาน</button></div>
+  <div class="bottom"><div><button type="button" id="sendAll">ส่งสรุป</button><button type="button" class="primary" id="addJob">+ เพิ่มงาน</button></div></div>
   <dialog id="types" aria-labelledby="typeTitle">
     <div class="sheet-head"><h2 id="typeTitle">หมวด</h2><button type="button" id="typeClose" aria-label="ปิด">✕</button></div>
     <div id="typeBody"></div>
@@ -276,6 +279,7 @@ const delBtn = (list, k) => `<button type="button" class="del" aria-label="ล�
 function card(j, i) {
   return `<article class="card" data-id="${j.id}">
     <div class="card-head"><input class="name" maxlength="80" value="${esc(j.name)}" placeholder="งาน ${i + 1}" aria-label="ชื่องาน ${i + 1}" enterkeyhint="done">
+      <button type="button" class="send" aria-label="ส่งสรุปงาน ${i + 1}">ส่ง</button>
       <button type="button" class="remove" aria-label="ลบงาน ${i + 1}">ลบ</button></div>
     <div class="datebox">
       <button type="button" class="step" data-shift="-1" aria-label="ถอยหนึ่งวัน">−</button>
@@ -340,6 +344,8 @@ list.onclick = async e => {
   } else if (b.matches('.add-line')) {
     j.phases.push({ name: '', days: 0 }); render();
     [...$(`.card[data-id="${j.id}"]`).querySelectorAll('.p-days')].pop().focus();
+  } else if (b.matches('.send')) {
+    send([j]);
   } else if (b.matches('.remove')) {
     const undo = undoTo(); S.jobs = S.jobs.filter(x => x !== j); render(); toast('ลบแล้ว', 'เลิกทำ', undo);
   }
@@ -353,6 +359,31 @@ list.onchange = e => {
   if (e.target.type !== 'date') return;
   const j = find(e); if (e.target.value) j.date = e.target.value; changed(j);
 };
+
+/* ---------- ส่งสรุป ---------- */
+function summary(jobs) {
+  const t = current(), all = inCurrent();
+  const parts = jobs.map(j => {
+    const c = calc(j, t.rules); if (!c) return '';
+    const span = x => `${num(x.from)} - ${num(x.to)}`;
+    return [j.name || `งาน ${all.indexOf(j) + 1}`,
+      ...j.phases.map((p, i) => `• ${p.name || `ช่วง ${i + 1}`} (${p.days} วัน) ${span(c.phases[i])}`),
+      ...(j.phases.length > 1 ? [`รวม ${c.total} วัน: ${span({ from: c.start, to: c.end })}`] : [])].join('\n');
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  const rules = RULES.filter(([k, on]) => t.rules[k] === on).map(x => x[2]).join(', ');
+  return [`📋 ${t.name}`, ...parts, ...(rules ? [`(${rules})`] : [])].join('\n\n');
+}
+async function send(jobs) {
+  const text = summary(jobs);
+  if (!text) return toast('ใส่วันเริ่มและจำนวนวันให้ครบก่อน');
+  const skip = jobs.filter(j => !calc(j, current().rules)).length, note = skip ? ` (ข้าม ${skip} งานที่ข้อมูลไม่ครบ)` : '';
+  if (navigator.share) {
+    try { await navigator.share({ text }); if (skip) toast(`ส่งแล้ว${note}`); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast(`คัดลอกสรุปแล้ว นำไปวางได้เลย${note}`); } catch { toast('ส่งไม่สำเร็จ'); }
+}
+$('#sendAll').onclick = () => send(inCurrent());
 
 function addJob() {
   S.jobs = [...S.jobs, newJob()]; render();
