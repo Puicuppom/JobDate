@@ -3,1052 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#12392f">
+  <meta name="theme-color" content="#0d4a39">
+  <meta name="description" content="คำนวณวันเริ่มงานและวันเสร็จงาน แบ่งได้หลายช่วง ใช้งานออฟไลน์ได้">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="วางแผนงาน">
+  <meta name="apple-mobile-web-app-title" content="JobDate">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="app-icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <title>คำนวณวันเสร็จงาน</title>
-  <style>
-    :root{--ink:#17352e;--muted:#667b75;--paper:#f5f1e8;--card:#fffdf8;--line:#dce2dc;--green:#176b55;--green2:#0f5946;--orange:#e58645;--danger:#b94343;--shadow:0 10px 30px rgba(20,54,45,.09)}
-    *{box-sizing:border-box} html{background:#12392f} body{margin:0;min-height:100vh;font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;font-size:13px;color:var(--ink);background:linear-gradient(180deg,#12392f 0 190px,var(--paper) 190px);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-    button,input{font:inherit} button{cursor:pointer} .wrap{width:min(100%,760px);margin:auto;padding:14px 10px 32px}
-    header{color:#fff;padding:7px 4px 15px} .eyebrow{margin:0 0 3px;color:#a8d4c4;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase} h1{font-size:clamp(21px,6vw,30px);line-height:1.15;margin:0 0 4px} header p{margin:0;color:#d2e2dc;font-size:12px}
-    .toolbar,.job{background:var(--card);border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow);border-radius:16px}.toolbar{padding:10px;margin-bottom:9px;display:grid;gap:8px}.settings{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
-    .global-days{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.global-days label{font-size:11px;font-weight:800;color:var(--muted)}.global-days input{width:90px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 10px;color:var(--ink);outline:none;font-size:13px;font-weight:800}.global-days input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,85,.12)}.global-days .btn{min-height:38px}
-    .switch{position:relative;width:44px;height:26px;flex:none}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:20px;background:#bcc8c3;transition:.2s}.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s;box-shadow:0 1px 4px #0003}.switch input:checked+.slider{background:var(--green)}.switch input:checked+.slider:before{transform:translateX(18px)}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{border:0;border-radius:10px;min-height:38px;padding:7px 10px;font-size:12px;font-weight:800}.btn-primary{background:var(--green);color:#fff}.btn-primary:active{background:var(--green2)}.btn-soft{background:#e6eee9;color:var(--green2)}.btn-danger{background:#fff0ed;color:var(--danger)}
-    #jobs{display:grid;gap:9px}.job{padding:11px}.job-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.job-title{font-weight:900;font-size:13px}.remove{border:0;background:#fff0ed;color:var(--danger);padding:5px 8px;border-radius:8px;font-size:10px;font-weight:800}.remove:hover{background:#ffe4df}.row-remove{height:34px;min-height:34px;white-space:nowrap}
-    .fields{display:grid;gap:7px}.field label{display:block;color:var(--muted);font-size:10px;font-weight:800;margin:0 0 3px}.input-row{display:flex;gap:5px}.field input{width:100%;height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 10px;color:var(--ink);outline:none;font-size:13px;font-weight:700}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,85,.12)}.job-no,.start,.finish{cursor:pointer}.field input[readonly]{background:#edf5f0;color:var(--green2);font-size:13px}.copy{width:40px;height:40px;flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--green);font-size:15px}.copy:active{background:#e8f2ed}.row-copy{margin-top:8px;width:100%;background:#f0eee8;color:#486159}
-    .empty{display:none;text-align:center;padding:28px 12px;color:var(--muted)}.empty.show{display:block}.note{font-size:10px;line-height:1.45;color:var(--muted);padding:10px 4px;text-align:center}.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);background:#17352e;color:#fff;padding:9px 14px;border-radius:999px;font-size:11px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 25px #0003;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(min-width:620px){.toolbar{grid-template-columns:1fr auto;align-items:center}.actions{grid-template-columns:auto auto}.job{padding:18px}.job-head{margin-bottom:6px}.fields{grid-template-columns:1.15fr 1.15fr .72fr 1.15fr auto;align-items:end}.row-copy{width:auto;float:none;margin-top:0;white-space:nowrap;align-self:end;height:40px}.fields + .row-copy{display:none}}
-  
-    @media(max-width:619px){
-      .wrap{width:100%;padding:6px 5px 16px;overflow-x:hidden}
-      header{padding:4px 3px 8px}
-      .eyebrow{font-size:8px}
-      h1{font-size:20px;margin-bottom:2px}
-      header p{font-size:9px}
-      .toolbar{padding:7px;gap:5px;border-radius:11px;margin-bottom:6px}
-      .settings{font-size:8px}
-      .switch{width:38px;height:22px}
-      .slider:before{width:16px;height:16px}
-      .switch input:checked+.slider:before{transform:translateX(16px)}
-      .global-days{gap:4px;margin-top:6px!important}
-      .global-days label{font-size:8px}
-      .global-days input{width:58px;height:30px;font-size:10px;padding:0 6px}
-      .global-days .btn{min-height:30px;padding:3px 6px;font-size:8px}
-      .actions{gap:4px}
-      .actions .btn{min-height:32px;padding:4px 6px;font-size:9px}
-
-      #jobs{gap:6px}
-      .job{padding:7px 6px;border-radius:11px;overflow:visible}
-      .fields{
-        display:grid;
-        grid-template-columns:minmax(0,1.08fr) minmax(0,1.4fr) minmax(40px,.55fr) minmax(0,1.35fr) 48px 32px;
-        gap:3px;
-        align-items:end;
-        min-width:0;
-        width:100%;
-      }
-      .field{min-width:0}
-      .field label{font-size:6.5px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .input-row{display:block;min-width:0}
-      .field input{
-        width:100%;
-        min-width:0;
-        height:30px;
-        border-radius:7px;
-        padding:0 5px;
-        font-size:8px;
-      }
-      .field input[readonly]{font-size:8px}
-      .start{padding-right:20px!important}
-      .row-copy{
-        margin:0;
-        width:48px;
-        height:30px;
-        min-height:30px;
-        padding:2px 3px;
-        font-size:7px;
-        line-height:1;
-        border-radius:7px;
-        white-space:nowrap;
-      }
-      .row-remove{
-        width:32px;
-        height:30px;
-        min-height:30px;
-        padding:2px 3px;
-        font-size:7px;
-        border-radius:7px;
-      }
-      .note{font-size:7px;padding:7px 3px}
-    }
-      .field{min-width:0}
-      .field label{font-size:7px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .input-row{position:relative;display:block;min-width:0}
-      .field input{
-        width:100%;
-        min-width:0;
-        height:32px;
-        border-radius:7px;
-        padding:0 6px;
-        font-size:8.5px;
-      }
-      .field input[readonly]{font-size:8.5px}
-      .days{padding-right:6px!important;text-align:left}
-/* เว้นที่ให้ไอคอนปฏิทินของ input date */
-      .start{padding-right:38px!important}
-      .start + .copy{right:20px}
-
-      .row-copy{
-        margin:0;
-        width:56px;
-        height:32px;
-        min-height:32px;
-        padding:2px 3px;
-        font-size:7px;
-        line-height:1.05;
-        white-space:normal;
-        border-radius:7px;
-      }
-      .note{font-size:8px}
-    }
-
-  
-    /* ===== UI polish ===== */
-    .job{
-      border:1px solid #e5e8e3;
-      box-shadow:0 4px 14px rgba(20,54,45,.06);
-    }
-    .fields{
-      align-items:end;
-    }
-    .field label{
-      letter-spacing:.01em;
-    }
-    .field input{
-      transition:border-color .15s, box-shadow .15s, background .15s;
-    }
-    .field input:hover{
-      border-color:#c7d3cd;
-    }
-    .row-copy{
-      background:#eef3ef;
-      color:var(--green2);
-      border:1px solid #dce7e1;
-      font-weight:800;
-    }
-    .row-copy:hover{
-      background:#e3eee8;
-    }
-    .row-remove{
-      background:#fff1ef;
-      color:#c04c45;
-      border:1px solid #f2d7d2;
-      font-weight:800;
-    }
-    .row-remove:hover{
-      background:#ffe7e3;
-    }
-
-    @media(max-width:619px){
-      .wrap{max-width:430px;margin:auto}
-      .job{padding:9px 8px;border-radius:13px}
-      .fields{
-        grid-template-columns:minmax(0,1.1fr) minmax(0,1.45fr) 44px minmax(0,1.25fr) 52px 34px;
-        gap:5px;
-      }
-      .field label{
-        font-size:7px;
-        font-weight:900;
-        color:#6f817b;
-        margin:0 0 3px 2px;
-      }
-      .field input{
-        height:34px;
-        border-radius:9px;
-        padding:0 7px;
-        font-size:8.6px;
-        font-weight:800;
-        border:1px solid #d9e1dc;
-        background:#fff;
-      }
-      .field input[readonly]{
-        background:#edf6f1;
-        color:#0e5c49;
-        font-size:8.6px;
-      }
-      .start{padding-right:22px!important}
-      .row-copy{
-        width:52px;
-        height:34px;
-        min-height:34px;
-        border-radius:9px;
-        font-size:7.2px;
-        padding:0 4px;
-      }
-      .row-remove{
-        width:34px;
-        height:34px;
-        min-height:34px;
-        border-radius:9px;
-        font-size:7.2px;
-        padding:0;
-      }
-    }
-
-    @media(min-width:620px){
-      .job{padding:12px 14px}
-      .fields{
-        grid-template-columns:1.1fr 1.2fr .62fr 1.15fr 72px 46px;
-        gap:7px;
-      }
-      .field input{
-        height:38px;
-        border-radius:10px;
-        font-size:11px;
-      }
-      .field label{
-        font-size:9px;
-        margin-bottom:3px;
-      }
-      .row-copy,.row-remove{
-        height:38px;
-        min-height:38px;
-        border-radius:10px;
-      }
-      .row-copy{width:72px;font-size:9px}
-      .row-remove{width:46px;font-size:9px}
-    }
-
-  
-    /* หัวคอลัมน์ให้สั้นและตรงกัน */
-    .field label{
-      white-space:nowrap;
-      overflow:visible;
-      text-overflow:clip;
-    }
-
-    /* ไอคอนปฏิทินชิดขวาสุดของช่องวันเริ่ม */
-    input.start[type="date"]{
-      position:relative;
-      padding-left:7px !important;
-      padding-right:28px !important;
-    }
-    input.start[type="date"]::-webkit-calendar-picker-indicator{
-      position:absolute;
-      right:6px;
-      top:50%;
-      transform:translateY(-50%);
-      margin:0;
-      padding:0;
-      cursor:pointer;
-    }
-
-    @media(max-width:619px){
-      input.start[type="date"]{
-        padding-left:6px !important;
-        padding-right:24px !important;
-      }
-      input.start[type="date"]::-webkit-calendar-picker-indicator{
-        right:5px;
-      }
-    }
-
-  
-    /* ===== ปรับขนาดให้สม่ำเสมอทั้งมือถือและคอม ===== */
-    .field label{
-      font-size:10px !important;
-      line-height:1.2 !important;
-      font-weight:800 !important;
-    }
-    .field input,
-    .field input[readonly]{
-      font-size:12px !important;
-      line-height:1 !important;
-      font-weight:800 !important;
-    }
-    .row-copy,.row-remove{
-      font-size:16px !important;
-      line-height:1 !important;
-      padding:0 !important;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-    }
-
-    /* ให้เลข JOB กว้างขึ้น และวันที่เริ่มแสดงครบ */
-    @media(min-width:620px){
-      .fields{
-        grid-template-columns:1.35fr 1.35fr .62fr 1.2fr 40px 40px !important;
-        gap:7px !important;
-      }
-      .job{padding:12px 14px !important}
-      .field input{
-        height:40px !important;
-      }
-      .row-copy,.row-remove{
-        width:40px !important;
-        height:40px !important;
-        min-height:40px !important;
-        border-radius:10px !important;
-      }
-      input.start[type="date"]{
-        padding-right:34px !important;
-      }
-      input.start[type="date"]::-webkit-calendar-picker-indicator{
-        right:7px !important;
-      }
-    }
-
-    @media(max-width:619px){
-      .job{padding:8px 7px !important}
-      .fields{
-        grid-template-columns:minmax(86px,1.25fr) minmax(118px,1.6fr) 58px minmax(96px,1.35fr) 34px 34px !important;
-        gap:4px !important;
-      }
-      .field label{
-        font-size:8px !important;
-      }
-      .field input,
-      .field input[readonly]{
-        height:34px !important;
-        font-size:10px !important;
-        padding-left:6px !important;
-        padding-right:6px !important;
-      }
-      input.start[type="date"]{
-        padding-right:28px !important;
-      }
-      input.start[type="date"]::-webkit-calendar-picker-indicator{
-        right:5px !important;
-      }
-      .row-copy,.row-remove{
-        width:34px !important;
-        height:34px !important;
-        min-height:34px !important;
-        border-radius:8px !important;
-        font-size:14px !important;
-      }
-    }
-
-  
-    /* ===== Compact layout: ให้ข้อมูลแสดงครบโดยไม่ล้น ===== */
-    .field label{
-      font-size:8px !important;
-      line-height:1.15 !important;
-      font-weight:800 !important;
-    }
-    .field input,
-    .field input[readonly]{
-      font-size:10px !important;
-      line-height:1 !important;
-      font-weight:800 !important;
-    }
-
-    @media(min-width:620px){
-      .fields{
-        grid-template-columns:1.45fr 1.55fr .62fr 1.35fr 36px 36px !important;
-        gap:6px !important;
-      }
-      .field input,
-      .field input[readonly]{
-        height:38px !important;
-        font-size:10px !important;
-        padding-left:7px !important;
-        padding-right:7px !important;
-      }
-      input.start[type="date"]{
-        padding-right:30px !important;
-      }
-      .row-copy,.row-remove{
-        width:36px !important;
-        height:38px !important;
-        min-height:38px !important;
-        font-size:14px !important;
-      }
-    }
-
-    @media(max-width:619px){
-      .wrap{max-width:430px !important}
-      .job{padding:7px 6px !important}
-      .fields{
-        grid-template-columns:minmax(92px,1.35fr) minmax(122px,1.75fr) 54px minmax(96px,1.4fr) 30px 30px !important;
-        gap:3px !important;
-      }
-      .field label{
-        font-size:6.5px !important;
-        margin:0 0 2px 1px !important;
-      }
-      .field input,
-      .field input[readonly]{
-        height:32px !important;
-        font-size:8px !important;
-        padding-left:5px !important;
-        padding-right:5px !important;
-        border-radius:7px !important;
-      }
-      input.start[type="date"]{
-        font-size:8px !important;
-        padding-right:24px !important;
-      }
-      input.start[type="date"]::-webkit-calendar-picker-indicator{
-        right:3px !important;
-        width:12px;
-        height:12px;
-      }
-      .row-copy,.row-remove{
-        width:30px !important;
-        height:32px !important;
-        min-height:32px !important;
-        font-size:12px !important;
-        border-radius:7px !important;
-      }
-    }
-
-  
-    /* ===== ตาราง JOB: มีหัวคอลัมน์ครั้งเดียว ===== */
-    .jobs-head{
-      display:grid;
-      grid-template-columns:1.42fr 1.72fr .72fr 1.38fr 30px 30px;
-      gap:4px;
-      align-items:end;
-      padding:0 7px 4px;
-      color:var(--muted);
-      font-size:8px;
-      font-weight:900;
-      line-height:1.1;
-    }
-
-    #jobs{gap:5px !important}
-    .job{
-      padding:6px !important;
-      border-radius:10px !important;
-    }
-    .fields{
-      grid-template-columns:1.42fr 1.72fr .72fr 1.38fr 30px 30px !important;
-      gap:4px !important;
-      align-items:center !important;
-    }
-    .field label{display:none !important}
-    .field input,
-    .field input[readonly]{
-      height:32px !important;
-      min-width:0 !important;
-      font-size:9px !important;
-      line-height:1 !important;
-      padding:0 6px !important;
-      border-radius:7px !important;
-    }
-    input.start[type="date"]{
-      padding-right:25px !important;
-    }
-    input.start[type="date"]::-webkit-calendar-picker-indicator{
-      right:4px !important;
-      width:12px !important;
-      height:12px !important;
-    }
-    .row-copy,.row-remove{
-      width:30px !important;
-      height:32px !important;
-      min-height:32px !important;
-      border-radius:7px !important;
-      font-size:13px !important;
-      padding:0 !important;
-    }
-
-    @media(min-width:620px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.45fr 1.65fr .68fr 1.35fr 34px 34px !important;
-        gap:6px !important;
-      }
-      .jobs-head{
-        padding:0 10px 5px;
-        font-size:9px;
-      }
-      .job{padding:8px 9px !important}
-      .field input,
-      .field input[readonly]{
-        height:36px !important;
-        font-size:10px !important;
-        padding:0 8px !important;
-      }
-      input.start[type="date"]{padding-right:30px !important}
-      .row-copy,.row-remove{
-        width:34px !important;
-        height:36px !important;
-        min-height:36px !important;
-        font-size:14px !important;
-      }
-    }
-
-    @media(max-width:390px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.48fr 1.78fr .66fr 1.36fr 27px 27px !important;
-        gap:3px !important;
-      }
-      .jobs-head{
-        padding:0 5px 3px;
-        font-size:6.5px !important;
-      }
-      .job{padding:5px !important}
-      .field input,
-      .field input[readonly]{
-        height:30px !important;
-        font-size:7.5px !important;
-        padding:0 4px !important;
-      }
-      input.start[type="date"]{
-        padding-right:22px !important;
-      }
-      .row-copy,.row-remove{
-        width:27px !important;
-        height:30px !important;
-        min-height:30px !important;
-        font-size:12px !important;
-      }
-    }
-
-  
-    /* ===== ไม่มีปุ่มคัดลอกราย JOB ===== */
-    .jobs-head,
-    .fields{
-      grid-template-columns:1.55fr 1.85fr .72fr 1.55fr 32px !important;
-    }
-    .jobs-head{
-      position:relative;
-      z-index:2;
-      background:var(--paper);
-      padding-top:5px !important;
-    }
-    @media(min-width:620px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.55fr 1.75fr .68fr 1.45fr 36px !important;
-      }
-    }
-    @media(max-width:390px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.55fr 1.9fr .68fr 1.48fr 28px !important;
-      }
-    }
-
-  
-    /* ===== ปุ่มคัดลอกแยกในแต่ละช่อง ===== */
-    .input-row{position:relative !important}
-    .field-copy{
-      position:absolute;
-      right:3px;
-      top:50%;
-      transform:translateY(-50%);
-      width:24px;
-      height:26px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border:0;
-      border-radius:6px;
-      background:transparent;
-      color:var(--green);
-      font-size:12px;
-      font-weight:900;
-      padding:0;
-      cursor:pointer;
-    }
-    .field-copy:hover{background:#e9f2ed}
-    .job-no,.finish{padding-right:29px !important}.days{padding-right:6px !important}
-    input.start[type="date"]{padding-right:50px !important}
-    input.start[type="date"]::-webkit-calendar-picker-indicator{
-      right:27px !important;
-    }
-
-    /* ช่องต่าง ๆ ยังคงใช้ 5 คอลัมน์หลัก + ปุ่มลบ */
-    @media(max-width:619px){
-      .field-copy{width:21px;height:24px;right:2px;font-size:10px}
-      .job-no,.finish{padding-right:24px !important}.days{padding-right:5px !important}
-      input.start[type="date"]{padding-right:43px !important}
-      input.start[type="date"]::-webkit-calendar-picker-indicator{right:23px !important}
-    }
-
-  
-    /* เว้นระยะระหว่างก้อนบนกับตาราง JOB ให้สมดุลกับขอบเขียว */
-    .jobs-head{
-      margin-top:8px !important;
-    }
-
-    @media(max-width:619px){
-      .jobs-head{
-        margin-top:9px !important;
-      }
-    }
-
-  </style>
-  <style>
-    /* รูปแบบใหม่: เริ่ม → เสร็จ 1 → เสร็จ 2 (ไม่ใช้เลข JOB) */
-    .jobs-head,
-    .fields{
-      grid-template-columns:1.45fr .65fr 1.25fr .65fr 1.25fr 32px !important;
-    }
-    @media(min-width:620px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.5fr .62fr 1.25fr .62fr 1.25fr 36px !important;
-      }
-    }
-    @media(max-width:390px){
-      .jobs-head,
-      .fields{
-        grid-template-columns:1.45fr .62fr 1.2fr .62fr 1.2fr 28px !important;
-      }
-    }
-    .finish-1,.finish-2{padding-right:29px !important}
-    @media(max-width:619px){.finish-1,.finish-2{padding-right:24px !important}}
-  </style>
-  <style>
-    /* ===== Mobile-first usability refresh ===== */
-    .period-settings{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
-    .period-setting label{display:block;margin:0 0 4px;color:var(--muted);font-size:10px;font-weight:900}
-    .period-setting input{width:100%;height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 10px;color:var(--ink);outline:none;font-size:13px;font-weight:800}
-    .period-setting input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,85,.12)}
-    .btn-clear{background:#fff0ed;color:var(--danger);border:1px solid #f1d7d2}
-    .btn-clear:hover{background:#ffe5e0}
-    .field-name{display:none}
-    @media(max-width:619px){
-      body{background:linear-gradient(180deg,#12392f 0 150px,var(--paper) 150px)}
-      .wrap{max-width:520px !important;padding:8px 8px 24px !important}
-      header{padding:5px 4px 12px}
-      header p:last-child{font-size:10px}
-      .toolbar{padding:10px;border-radius:14px;gap:9px}
-      .period-settings{grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
-      .period-settings .btn{grid-column:1/-1;height:38px}
-      .period-setting label{font-size:9px}
-      .period-setting input{height:38px;font-size:13px}
-      .actions{grid-template-columns:1fr 1fr 1fr;gap:6px}
-      .actions .btn{min-height:38px;font-size:9px;border-radius:9px}
-      .jobs-head{display:none !important}
-      #jobs{gap:9px !important;margin-top:10px}
-      .job{padding:10px !important;border-radius:14px !important;box-shadow:0 5px 18px rgba(20,54,45,.08)}
-      .fields{display:grid !important;grid-template-columns:1fr 1fr 34px !important;gap:8px 7px !important;align-items:end !important}
-      .field{min-width:0}
-      .field:nth-child(1){grid-column:1/3}
-      .field:nth-child(2){grid-column:1/2}
-      .field:nth-child(3){grid-column:2/3}
-      .field:nth-child(4){grid-column:1/2}
-      .field:nth-child(5){grid-column:2/3}
-      .row-remove{grid-column:3;grid-row:1;width:34px !important;height:38px !important;align-self:end}
-      .field-name{display:block;color:#6a7e77;font-size:9px;font-weight:900;margin:0 0 4px 2px}
-      .field input,.field input[readonly]{height:38px !important;font-size:11px !important;border-radius:9px !important}
-      input.start[type="date"]{padding-right:46px !important}
-      input.start[type="date"]::-webkit-calendar-picker-indicator{right:25px !important;width:15px !important;height:15px !important}
-      .field-copy{width:25px;height:30px;font-size:12px}
-      .finish-1,.finish-2{padding-right:28px !important}
-      .note{font-size:8px;padding-top:12px}
-    }
-  </style>
-  <style>
-    /* ===== One job per row + completion checkbox ===== */
-    .jobs-head,.fields{grid-template-columns:34px 1.45fr .62fr 1.2fr .62fr 1.2fr 32px !important}
-    .done-wrap{display:flex;align-items:center;justify-content:center}
-    .done-check{appearance:none;width:22px;height:22px;border:2px solid #b9c9c2;border-radius:7px;background:#fff;cursor:pointer;display:grid;place-items:center;margin:0}
-    .done-check:checked{background:var(--green);border-color:var(--green)}
-    .done-check:checked:after{content:"✓";color:#fff;font-size:14px;font-weight:900;line-height:1}
-    .job.is-done{background:#edf5f0;border-color:#cfe0d8;opacity:.76}
-    .job.is-done .field input{text-decoration:line-through;color:#60746d}
-    .job.is-done .finish-1,.job.is-done .finish-2{color:#176b55}
-    @media(min-width:620px){.jobs-head,.fields{grid-template-columns:38px 1.5fr .62fr 1.25fr .62fr 1.25fr 36px !important}}
-    @media(max-width:619px){
-      .actions{grid-template-columns:1fr 1fr !important}
-      .jobs-head{display:grid !important;grid-template-columns:26px 78px 34px 68px 34px 68px 28px !important;gap:4px !important;min-width:360px;padding:0 6px 5px !important;margin-top:10px !important;background:transparent;font-size:6.5px !important}
-      #jobs{min-width:360px;margin-top:0 !important}
-      .job{padding:6px !important;border-radius:10px !important}
-      .fields{display:grid !important;grid-template-columns:26px 78px 34px 68px 34px 68px 28px !important;gap:4px !important;align-items:center !important}
-      .done-wrap,.field:nth-child(2),.field:nth-child(3),.field:nth-child(4),.field:nth-child(5),.field:nth-child(6),.row-remove{grid-column:auto !important;grid-row:auto !important}
-      .field-name{display:none !important}
-      .field input,.field input[readonly]{height:34px !important;min-width:0 !important;font-size:8px !important;padding:0 4px !important;border-radius:7px !important}
-      input.start[type="date"]{padding-right:20px !important}
-      input.start[type="date"]::-webkit-calendar-picker-indicator{right:2px !important;width:11px !important;height:11px !important}
-      .finish-1,.finish-2{padding-right:4px !important}
-      .row-remove{width:28px !important;height:34px !important;min-height:34px !important}
-      .done-check{width:20px;height:20px;border-radius:6px}
-    }
-    @media(max-width:399px){.wrap{overflow-x:auto !important}}
-  </style>
-  <style>
-    /* ===== Compact responsive header / controls ===== */
-    header{padding:3px 4px 8px}
-    header .eyebrow{margin-bottom:1px}
-    header h1{margin-bottom:2px}
-    .toolbar{padding:8px;gap:7px;margin-bottom:5px}
-    .period-settings{margin-top:0;gap:6px}
-    .actions{gap:6px}
-
-    @media(min-width:620px){
-      .wrap{padding-top:9px}
-      header{display:flex;align-items:baseline;gap:10px;padding:2px 4px 7px}
-      header .eyebrow{display:none}
-      header h1{font-size:23px;white-space:nowrap;margin:0}
-      header p:last-child{font-size:10px;white-space:nowrap}
-      .toolbar{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-      .toolbar>div:first-child{display:grid;grid-template-columns:auto minmax(330px,1fr);align-items:end;gap:10px}
-      .settings{height:36px;white-space:nowrap}
-      .period-settings{grid-template-columns:110px 110px auto;align-items:end}
-      .period-setting input{height:36px}
-      .period-settings .btn,.actions .btn{height:36px;min-height:36px}
-    }
-
-    @media(max-width:619px){
-      body{background:linear-gradient(180deg,#12392f 0 118px,var(--paper) 118px)}
-      header{padding:2px 4px 6px}
-      header .eyebrow{font-size:7px}
-      header h1{font-size:18px;margin:0 0 1px}
-      header p:last-child{font-size:8px;line-height:1.2}
-      .toolbar{padding:7px;border-radius:12px;gap:5px}
-      .settings{height:23px;font-size:8px;gap:6px}
-      .switch{width:36px;height:21px}
-      .slider:before{width:15px;height:15px}
-      .switch input:checked+.slider:before{transform:translateX(15px)}
-      .period-settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 100px;gap:5px;margin-top:3px}
-      .period-settings .btn{grid-column:auto;height:32px;min-height:32px;padding:2px 5px;font-size:8px}
-      .period-setting label{font-size:7.5px;margin:0 0 2px 1px}
-      .period-setting input{height:32px;border-radius:8px;padding:0 7px;font-size:11px}
-      .actions{grid-template-columns:1fr 1fr !important;gap:5px}
-      .actions .btn{height:32px;min-height:32px;font-size:8px}
-      .jobs-head{margin-top:7px !important}
-    }
-
-    @media(orientation:landscape) and (max-height:520px){
-      body{background:linear-gradient(180deg,#12392f 0 72px,var(--paper) 72px)}
-      .wrap{width:min(100%,900px);padding-top:4px !important}
-      header{display:flex;align-items:baseline;gap:8px;padding:0 4px 4px}
-      header .eyebrow{display:none}
-      header h1{font-size:17px;white-space:nowrap;margin:0}
-      header p:last-child{font-size:8px;white-space:nowrap}
-      .toolbar{grid-template-columns:minmax(0,1fr) auto;padding:6px;align-items:center}
-      .toolbar>div:first-child{display:flex;align-items:center;gap:8px;min-width:0}
-      .settings{height:32px;white-space:nowrap}
-      .period-settings{flex:1;grid-template-columns:minmax(72px,1fr) minmax(72px,1fr) 94px;margin:0}
-      .period-setting label{display:none}
-      .period-setting input,.period-settings .btn,.actions .btn{height:32px;min-height:32px}
-      .actions{grid-template-columns:auto auto !important}
-      .actions .btn{padding:4px 9px;white-space:nowrap}
-      .jobs-head{margin-top:5px !important}
-    }
-  </style>
-  <style>
-    .btn-icon{display:inline-block;font-size:14px;line-height:1}
-    .btn-icon+.btn-text{margin-left:4px}
-    @media(max-width:619px){
-      .toolbar{display:flex !important;align-items:flex-end !important;gap:5px !important;padding:6px !important}
-      .toolbar>div:first-child{display:flex !important;align-items:flex-end !important;gap:5px !important;min-width:0;flex:1}
-      .settings{width:36px;height:32px;flex:none;margin:0}
-      .settings>span:last-child{display:none}
-      .period-settings{display:grid !important;grid-template-columns:64px 64px 34px !important;gap:4px !important;margin:0 !important;flex:none}
-      .period-setting{width:64px}
-      .period-setting label{font-size:6.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .period-setting input{width:64px;height:32px !important;font-size:10px;padding:0 5px}
-      .period-settings .btn{width:34px;height:32px !important;min-height:32px;padding:0 !important;border-radius:8px;font-size:0}
-      .actions{display:flex !important;gap:4px !important;flex:none}
-      .actions .btn{width:34px;height:32px !important;min-height:32px;padding:0 !important;border-radius:8px;font-size:0}
-      .btn-icon{font-size:15px;margin:0 !important}
-      .btn-text{display:none}
-    }
-    @media(max-width:360px){
-      .toolbar,.toolbar>div:first-child{gap:3px !important}
-      .period-settings{grid-template-columns:58px 58px 32px !important;gap:3px !important}
-      .period-setting,.period-setting input{width:58px}
-      .period-settings .btn,.actions .btn{width:32px}
-      .actions{gap:3px !important}
-      .settings{width:34px}
-    }
-  </style>
-  <style>
-    .settings-short{display:none}
-    @media(max-width:619px){
-      .toolbar{gap:4px !important}
-      .toolbar>div:first-child{gap:4px !important}
-      .settings{position:relative;width:44px;height:34px;padding-top:11px;justify-content:center}
-      .settings-long{display:none !important}
-      .settings-short{display:block !important;position:absolute;left:0;right:0;top:0;text-align:center;font-size:6.5px;font-weight:900;color:var(--muted);white-space:nowrap}
-      .switch{width:34px;height:21px}
-      .period-settings{grid-template-columns:62px 62px 56px !important;gap:4px !important}
-      .period-setting,.period-setting input{width:62px}
-      .period-settings .btn{width:56px !important;font-size:7.5px !important;font-weight:900;padding:0 2px !important}
-      .actions{gap:4px !important}
-      .actions .btn{font-size:8px !important;font-weight:900;padding:0 3px !important}
-      .actions #addJob{width:52px}
-      .actions #clearAll{width:46px}
-    }
-    @media(max-width:360px){
-      .toolbar,.toolbar>div:first-child,.period-settings,.actions{gap:3px !important}
-      .settings{width:42px}
-      .period-settings{grid-template-columns:54px 54px 54px !important}
-      .period-setting,.period-setting input{width:54px}
-      .period-settings .btn{width:54px !important;font-size:7px !important}
-      .actions #addJob{width:48px}
-      .actions #clearAll{width:42px}
-    }
-  </style>
-  <style>
-    /* ===== Calm visual hierarchy and aligned layout ===== */
-    :root{--paper:#f4f2eb;--card:#fffefa;--line:#d9e2dd;--muted:#657a73;--green:#14735a;--green2:#0c5e48;--shadow:0 6px 20px rgba(20,54,45,.07)}
-    .toolbar{border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(4,40,30,.11)}
-    .period-setting input,.field input{border-color:#d7e0db}
-    .field input[readonly]{background:#edf5f1;color:#185c4a}
-    .job{background:#fffefa;border-color:#e1e6e2;box-shadow:0 3px 12px rgba(20,54,45,.055)}
-    #jobs{gap:7px !important}
-    .jobs-head{color:#5f746d;letter-spacing:.01em}
-
-    /* งานที่เสร็จ: ไฮไลต์สีเท่านั้น ไม่ขีดฆ่าและไม่ลดความชัด */
-    .job.is-done{background:#e7f4ec !important;border-color:#8fc5ad !important;opacity:1 !important;box-shadow:0 3px 14px rgba(20,115,90,.12)}
-    .job.is-done .field input{background:#f8fcfa;text-decoration:none !important;color:#244e42}
-    .job.is-done .field input[readonly]{background:#d9eee3;color:#0c5e48}
-    .job.is-done .done-check{box-shadow:0 0 0 3px rgba(20,115,90,.12)}
-
-    @media(min-width:620px){
-      body{background:linear-gradient(180deg,#123f34 0 184px,var(--paper) 184px)}
-      .wrap{width:min(100%,960px);padding-left:14px;padding-right:14px}
-      header{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:12px;padding:3px 5px 9px}
-      header h1{font-size:24px;line-height:1.1}
-      header p:last-child{padding-bottom:2px;color:#c9ddd6}
-      .toolbar{padding:9px 10px;border-radius:15px}
-      .toolbar>div:first-child{grid-template-columns:180px minmax(330px,1fr);gap:12px}
-      .period-settings{grid-template-columns:minmax(105px,1fr) minmax(105px,1fr) minmax(110px,1.1fr)}
-      .actions .btn{min-width:72px}
-      .jobs-head{padding:4px 10px 6px !important;margin-top:6px !important;background:transparent}
-      .job{padding:8px 9px !important;border-radius:12px !important}
-      .field input,.field input[readonly],.row-remove{height:38px !important;min-height:38px !important}
-    }
-
-    @media(max-width:619px){
-      body{background:linear-gradient(180deg,#123f34 0 110px,var(--paper) 110px)}
-      .wrap{padding-left:7px !important;padding-right:7px !important}
-      header{padding-left:5px;padding-right:5px}
-      .toolbar{border-radius:13px;box-shadow:0 5px 16px rgba(4,40,30,.12)}
-      .jobs-head{padding-left:6px !important;padding-right:6px !important;color:#61756e}
-      .job{border-radius:10px !important}
-      .job.is-done{border-left:4px solid var(--green) !important;padding-left:3px !important}
-      .field input,.field input[readonly]{box-shadow:none}
-    }
-
-    @media(orientation:landscape) and (max-height:520px){
-      body{background:linear-gradient(180deg,#123f34 0 70px,var(--paper) 70px)}
-      header{display:flex;padding-bottom:4px}
-      .toolbar{border-radius:11px}
-    }
-  </style>
-  <style>
-    /* ===== Unified green canvas + full-width alignment ===== */
-    html,body{background:#173f34 !important}
-    body{min-height:100vh}
-    .wrap{background:transparent}
-    .jobs-head{background:transparent !important;color:#d3e4de !important}
-    .note{color:#bcd2ca}
-    .empty{color:#c7dbd4}
-
-    @media(min-width:620px){
-      .toolbar{grid-template-columns:minmax(0,1fr) auto !important}
-      .toolbar>div:first-child{grid-template-columns:180px minmax(0,1fr) !important}
-      .period-settings{grid-template-columns:minmax(110px,1fr) minmax(110px,1fr) 120px !important}
-      .jobs-head,.fields{grid-template-columns:38px minmax(140px,1.5fr) minmax(58px,.62fr) minmax(115px,1.25fr) minmax(58px,.62fr) minmax(115px,1.25fr) 36px !important}
-      .job{width:100%}
-    }
-
-    @media(max-width:619px){
-      .toolbar>div:first-child{flex:1 1 auto !important;width:auto !important}
-      .period-settings{flex:1 1 auto !important;grid-template-columns:minmax(54px,1fr) minmax(54px,1fr) 56px !important}
-      .period-setting,.period-setting input{width:100% !important}
-      .actions{flex:0 0 auto !important}
-      .jobs-head,#jobs{width:100%;min-width:0 !important}
-      .jobs-head,.fields{grid-template-columns:28px 78px 34px minmax(0,1fr) 34px minmax(0,1fr) 28px !important;gap:3px !important}
-      .jobs-head{padding-left:6px !important;padding-right:6px !important}
-      .job{width:100%;padding:6px !important}
-      .job.is-done{padding-left:3px !important}
-    }
-
-    @media(max-width:360px){
-      .settings{width:40px}
-      .period-settings{grid-template-columns:minmax(49px,1fr) minmax(49px,1fr) 52px !important}
-      .period-settings .btn{width:52px !important}
-      .actions #addJob{width:46px}
-      .actions #clearAll{width:40px}
-      .jobs-head,.fields{grid-template-columns:26px 72px 32px minmax(0,1fr) 32px minmax(0,1fr) 27px !important}
-    }
-  </style>
-  <style>
-    /* สถานะเสร็จต้องเห็นชัดทันที */
-    .job.is-done{
-      background:#bfe5cf !important;
-      border:2px solid #27835f !important;
-      box-shadow:0 4px 16px rgba(5,78,54,.24) !important;
-    }
-    .job.is-done .field input{
-      background:#f4fbf7 !important;
-      border-color:#78b99b !important;
-      color:#164d3c !important;
-    }
-    .job.is-done .field input[readonly]{
-      background:#94d0ae !important;
-      border-color:#4a9d77 !important;
-      color:#073f2d !important;
-      font-weight:900 !important;
-    }
-    .job.is-done .done-check{
-      background:#08734f !important;
-      border-color:#075d42 !important;
-      box-shadow:0 0 0 3px rgba(8,115,79,.18) !important;
-    }
-    @media(max-width:619px){
-      .job.is-done{border-left:6px solid #08734f !important;padding-left:1px !important}
-    }
-  </style>
-  <style>
-    /* ขยายช่องเลือกวันที่ให้ Android แสดงวันที่ครบ */
-    @media(max-width:619px){
-      .jobs-head,.fields{
-        grid-template-columns:24px 92px 30px minmax(0,1fr) 30px minmax(0,1fr) 26px !important;
-        gap:2px !important;
-      }
-      .done-check{width:19px;height:19px}
-      .row-remove{width:26px !important}
-      input.start[type="date"]{
-        width:100% !important;
-        min-width:0 !important;
-        padding-left:5px !important;
-        padding-right:19px !important;
-        font-size:8px !important;
-      }
-      input.start[type="date"]::-webkit-calendar-picker-indicator{
-        right:2px !important;
-        width:12px !important;
-        height:12px !important;
-      }
-    }
-    @media(max-width:360px){
-      .jobs-head,.fields{
-        grid-template-columns:23px 86px 29px minmax(0,1fr) 29px minmax(0,1fr) 25px !important;
-        gap:2px !important;
-      }
-      .field input,.field input[readonly]{font-size:7.5px !important}
-      .row-remove{width:25px !important}
-    }
-  </style>
-  <style>
-    /* แสดงวันที่แบบสั้น แต่ยังใช้ date picker ของเครื่อง */
-    .start-row{position:relative !important}
-    .start-display{padding-right:24px !important;pointer-events:none}
-    input.start[type="date"]{
-      position:absolute !important;
-      inset:0 !important;
-      width:100% !important;
-      height:100% !important;
-      opacity:0 !important;
-      cursor:pointer !important;
-      z-index:2;
-    }
-    .start-calendar{
-      position:absolute;
-      right:7px;
-      top:50%;
-      transform:translateY(-50%);
-      color:#486159;
-      font-size:12px;
-      pointer-events:none;
-      z-index:1;
-    }
-    @media(max-width:619px){
-      .start-display{font-size:8.5px !important;padding:0 20px 0 5px !important}
-      .start-calendar{right:5px;font-size:10px}
-    }
-  </style>
+  <link rel="stylesheet" href="app.css">
+  <title>JobDate – วันเริ่มงาน วันเสร็จงาน</title>
 </head>
 <body>
-  <main class="wrap">
-    <header><p class="eyebrow">JOB PLANNER</p><h1>คำนวณวันเสร็จงาน</h1><p>วางแผนหลายงานและติดตามสถานะได้ในหน้าเดียว</p></header>
-    <section class="toolbar">
-      <div>
-        <label class="settings"><span class="switch"><input id="countStart" type="checkbox" checked><span class="slider"></span></span><span class="settings-long">นับวันที่เริ่มเป็นวันที่ 1</span><span class="settings-short">นับวันเริ่ม</span></label>
-        <div class="period-settings">
-          <div class="period-setting"><label for="allDays1">จำนวนวันช่วง 1</label><input id="allDays1" type="number" inputmode="numeric" min="1" step="1" placeholder="เช่น 3"></div>
-          <div class="period-setting"><label for="allDays2">จำนวนวันช่วง 2</label><input id="allDays2" type="number" inputmode="numeric" min="1" step="1" placeholder="เช่น 7"></div>
-          <button class="btn btn-soft" id="applyAllDays" aria-label="ใช้จำนวนวันกับทุกรายการ" title="ใช้กับทุกรายการ">ใช้ทุกงาน</button>
+  <header class="top">
+    <div class="top-in">
+      <img src="icon.svg" alt="" width="44" height="44">
+      <div class="top-text">
+        <h1>JobDate</h1>
+        <p id="today"></p>
+      </div>
+      <button class="icon-btn" id="openSettings" aria-label="ตั้งค่า">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      </button>
+    </div>
+    <div class="tabs" role="group" aria-label="กรองงาน">
+      <button data-filter="open">ยังไม่เสร็จ <b></b></button>
+      <button data-filter="done">เสร็จแล้ว <b></b></button>
+      <button data-filter="all">ทั้งหมด <b></b></button>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <div class="bottom"><button class="primary" id="addJob">+ เพิ่มงาน</button></div>
+
+  <dialog id="editor" aria-labelledby="edTitle">
+    <form method="dialog" id="edForm" autocomplete="off">
+      <div class="sheet-head">
+        <h2 id="edTitle">เพิ่มงาน</h2>
+        <button type="button" class="icon-btn" data-close aria-label="ปิด">✕</button>
+      </div>
+      <div class="sheet-body">
+        <input id="edName" class="text" maxlength="80" placeholder="ชื่องาน (ไม่ใส่ก็ได้)" aria-label="ชื่องาน" enterkeyhint="done">
+
+        <div class="seg" role="group" aria-label="วิธีคำนวณ">
+          <button type="button" data-mode="start">รู้วันเริ่ม</button>
+          <button type="button" data-mode="end">รู้วันเสร็จ</button>
+        </div>
+
+        <div class="datebox">
+          <button type="button" class="step" id="dayMinus" aria-label="ถอยหนึ่งวัน">−</button>
+          <label class="datepick">
+            <small id="anchorLabel"></small>
+            <strong id="anchorText"></strong>
+            <input type="date" id="edDate" aria-labelledby="anchorLabel">
+          </label>
+          <button type="button" class="step" id="dayPlus" aria-label="เดินหน้าหนึ่งวัน">+</button>
+        </div>
+        <div class="chips" id="quick">
+          <button type="button" data-add="0">วันนี้</button>
+          <button type="button" data-add="1">พรุ่งนี้</button>
+          <button type="button" data-add="7">อีก 7 วัน</button>
+          <button type="button" data-add="30">อีก 30 วัน</button>
+        </div>
+
+        <h3>ช่วงงาน</h3>
+        <div id="edPhases"></div>
+        <button type="button" class="add-phase" id="addPhase">+ เพิ่มช่วง</button>
+
+        <div class="tools" id="edTools">
+          <button type="button" id="edShare">แชร์</button>
+          <button type="button" id="edCopy">ทำซ้ำ</button>
+          <button type="button" id="edDelete" class="danger">ลบงาน</button>
         </div>
       </div>
-      <div class="actions"><button class="btn btn-primary" id="addJob" aria-label="เพิ่มรายการ" title="เพิ่มรายการ">+ งาน</button><button class="btn btn-clear" id="clearAll" aria-label="ล้างข้อมูล" title="ล้างข้อมูล">ล้าง</button></div>
-    </section>
-    <div class="jobs-head" aria-hidden="true">
-      <span>เสร็จ</span>
-      <span>เริ่ม</span>
-      <span>วัน 1</span>
-      <span>เสร็จ 1</span>
-      <span>วัน 2</span>
-      <span>เสร็จ 2</span>
-      <span></span>
-    </div>
-    <section id="jobs" aria-live="polite"></section>
-    <div id="empty" class="empty">ยังไม่มีรายการ กด “เพิ่มรายการ” เพื่อเริ่มต้น</div>
-    <p class="note">คำนวณตามวันปฏิทิน รวมวันเสาร์–อาทิตย์<br>ข้อมูลจะถูกบันทึกไว้เฉพาะในอุปกรณ์นี้</p>
-  </main>
-  <div class="toast" id="toast" role="status"></div>
-  <template id="jobTemplate">
-    <article class="job">
-      <div class="fields">
-        <div class="done-wrap"><input class="done-check" type="checkbox" aria-label="ทำงานนี้เสร็จแล้ว" title="ทำแล้ว"></div>
-        <div class="field"><span class="field-name">วันเริ่ม</span><div class="input-row start-row"><input class="start-display" type="text" readonly placeholder="วว/ดด/ปป"><span class="start-calendar">▾</span><input class="start" type="date" aria-label="เลือกวันเริ่ม"></div></div>
-        <div class="field"><span class="field-name">จำนวนวัน 1</span><div class="input-row"><input class="days-1" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></div></div>
-        <div class="field"><span class="field-name">เสร็จ 1</span><div class="input-row"><input class="finish-1" type="text" readonly placeholder="รอข้อมูล"></div></div>
-        <div class="field"><span class="field-name">จำนวนวัน 2</span><div class="input-row"><input class="days-2" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></div></div>
-        <div class="field"><span class="field-name">เสร็จ 2</span><div class="input-row"><input class="finish-2" type="text" readonly placeholder="รอข้อมูล"></div></div>
-        
-        <button class="remove row-remove" type="button" aria-label="ลบรายการ" title="ลบรายการ">×</button>
+      <div class="sheet-foot">
+        <div class="result" id="edResult" aria-live="polite"></div>
+        <div class="foot-btns">
+          <button type="button" class="secondary" id="saveNext">บันทึก + เพิ่มอีก</button>
+          <button type="submit" class="primary">บันทึก</button>
+        </div>
       </div>
-    </article>
-  </template>
-  <script>
-    const jobsEl=document.querySelector('#jobs'),tpl=document.querySelector('#jobTemplate'),toast=document.querySelector('#toast'),countStart=document.querySelector('#countStart'),allDays1=document.querySelector('#allDays1'),allDays2=document.querySelector('#allDays2');
-    const pad=n=>String(n).padStart(2,'0');
-    const dateText=value=>{if(!value)return '';const [y,m,d]=value.split('-').map(Number);return `${pad(d)}/${pad(m)}/${y}`};
-    const shortDateText=value=>{if(!value)return '';const [y,m,d]=value.split('-').map(Number);return `${pad(d)}/${pad(m)}/${String(y).slice(-2)}`};
-    const finishDate=(start,days)=>{if(!start||!days||days<1)return '';const [y,m,d]=start.split('-').map(Number),dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+Number(days)-(countStart.checked?1:0));return `${pad(dt.getDate())}/${pad(dt.getMonth()+1)}/${dt.getFullYear()}`};
-    let toastTimer=null;function flash(msg){clearTimeout(toastTimer);toast.classList.remove('show');toast.textContent=msg;requestAnimationFrame(()=>{toast.classList.add('show');toastTimer=setTimeout(()=>toast.classList.remove('show'),1200)})}
-    function data(){return [...document.querySelectorAll('.job')].map(el=>({start:el.querySelector('.start').value,days1:el.querySelector('.days-1').value,days2:el.querySelector('.days-2').value,done:el.querySelector('.done-check').checked}))}
-    function save(){localStorage.setItem('job-planner-v1',JSON.stringify({countStart:countStart.checked,allDays1:allDays1.value,allDays2:allDays2.value,jobs:data()}))}
-    function recalc(el){
-      const start=el.querySelector('.start').value,days1=Number(el.querySelector('.days-1').value),days2=Number(el.querySelector('.days-2').value);
-      el.querySelector('.start-display').value=shortDateText(start);
-      el.querySelector('.finish-1').value=finishDate(start,days1);
-      el.querySelector('.finish-2').value=start&&days1>0&&days2>0?finishDate(start,days1+days2):'';
-    }
-    function renumber(){document.querySelector('#empty').classList.toggle('show',!jobsEl.children.length)}
-    function addJob(values={}){const el=tpl.content.firstElementChild.cloneNode(true);el.querySelector('.start').value=values.start||'';el.querySelector('.days-1').value=values.days1||values.days||'';el.querySelector('.days-2').value=values.days2||'';el.querySelector('.done-check').checked=values.done===true;el.classList.toggle('is-done',values.done===true);
-      el.addEventListener('input',()=>{recalc(el);save()});
-      const startInput=el.querySelector('.start');
-      el.querySelector('.start-row').addEventListener('click',e=>{
-        e.preventDefault();
-        try{if(typeof startInput.showPicker==='function')startInput.showPicker();else startInput.focus()}catch{startInput.focus()}
-      });
-      el.querySelector('.done-check').addEventListener('change',e=>{el.classList.toggle('is-done',e.target.checked);save()});
-      const removeBtn=el.querySelector('.remove'); if(removeBtn) removeBtn.onclick=()=>{el.remove();renumber();save()};
-      jobsEl.append(el);recalc(el);renumber();save();return el}
-    document.querySelector('#addJob').onclick=()=>{const el=addJob();el.querySelector('.start').focus()};
-    document.querySelector('#applyAllDays').onclick=()=>{
-      const v1=Number(allDays1.value),v2=Number(allDays2.value);
-      if(!Number.isInteger(v1)||v1<1||!Number.isInteger(v2)||v2<1)return flash('กรุณาใส่จำนวนวันทั้ง 2 ช่วง');
-      document.querySelectorAll('.job').forEach(el=>{el.querySelector('.days-1').value=v1;el.querySelector('.days-2').value=v2;recalc(el)});
-      save();flash(`ตั้งช่วง 1 = ${v1} วัน และช่วง 2 = ${v2} วันแล้ว`);
-    };
-    [allDays1,allDays2].forEach(input=>{input.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#applyAllDays').click()});input.addEventListener('input',save)});
-    document.querySelector('#clearAll').onclick=()=>{if(!confirm('ล้างข้อมูลทั้งหมดใช่ไหม?'))return;localStorage.removeItem('job-planner-v1');jobsEl.replaceChildren();allDays1.value='';allDays2.value='';countStart.checked=true;addJob({start:new Date().toLocaleDateString('en-CA')});flash('ล้างข้อมูลแล้ว')};
-    countStart.onchange=()=>{document.querySelectorAll('.job').forEach(recalc);save()};
-    try{const old=JSON.parse(localStorage.getItem('job-planner-v1'));if(old){countStart.checked=old.countStart!==false;allDays1.value=old.allDays1||old.allDays||'';allDays2.value=old.allDays2||'';(old.jobs||[]).forEach(addJob)}}catch{}
-    if(!jobsEl.children.length)addJob({start:new Date().toLocaleDateString('en-CA')});
-    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-  </script>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="setTitle">
+    <div class="sheet-head">
+      <h2 id="setTitle">ตั้งค่า</h2>
+      <button type="button" class="icon-btn" data-close aria-label="ปิด">✕</button>
+    </div>
+    <div class="sheet-body">
+      <h3>การนับวัน</h3>
+      <label class="row"><span>นับวันที่เริ่มเป็นวันที่ 1</span><input type="checkbox" class="switch" data-set="countStart"></label>
+      <label class="row"><span>ไม่นับวันเสาร์</span><input type="checkbox" class="switch" data-set="skipSat"></label>
+      <label class="row"><span>ไม่นับวันอาทิตย์</span><input type="checkbox" class="switch" data-set="skipSun"></label>
+      <label class="row"><span>แสดงปีเป็น พ.ศ.</span><input type="checkbox" class="switch" data-set="buddhist"></label>
+
+      <h3>ช่วงงานมาตรฐาน</h3>
+      <p class="hint">งานใหม่จะใส่ช่วงเหล่านี้ให้อัตโนมัติ</p>
+      <div id="setPhases"></div>
+      <button type="button" class="add-phase" id="setAddPhase">+ เพิ่มช่วง</button>
+      <button type="button" class="secondary wide" id="applyAll">ใช้กับทุกงานที่ยังไม่เสร็จ</button>
+
+      <h3>แอป</h3>
+      <button type="button" class="secondary wide" id="install" hidden>ติดตั้งลงหน้าจอหลัก</button>
+      <p class="hint" id="installHint"></p>
+      <button type="button" class="secondary wide danger" id="clearAll">ลบงานทั้งหมด</button>
+      <p class="hint">ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น</p>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status"><span></span><button type="button"></button></div>
+  <script src="app.js"></script>
 </body>
 </html>
