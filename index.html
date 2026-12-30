@@ -151,8 +151,14 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 #inviteBtn span{display:flex;align-items:center;gap:10px}
 #inviteBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #how{margin:auto;width:calc(100% - 48px);max-width:380px;border-radius:26px;padding:22px 20px 18px}
-#how ol{margin:12px 0 18px;padding-left:22px}
-#how li{padding:4px 0}
+#how img{display:block;margin:0 auto 10px}
+#how h2,#how p{text-align:center}
+#how p{color:var(--muted);margin-top:6px;white-space:pre-line}
+#how ol{margin:12px 0 0;padding-left:24px}
+#how li{padding:5px 0}
+#how button{display:block;width:100%}
+#howGo{margin-top:16px}
+#howClose{min-height:48px;border-radius:24px;margin-top:6px;color:var(--muted);font-weight:600}
 
 /* หน้าต่างยืนยันการลบ */
 #ask{margin:auto;width:calc(100% - 48px);max-width:360px;border-radius:26px;padding:22px 20px 18px;text-align:center}
@@ -230,9 +236,12 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
     </div>
   </dialog>
   <dialog id="how" aria-labelledby="howTitle">
-    <h2 id="howTitle">ติดตั้งลงหน้าจอ</h2>
+    <img src="icon.svg" alt="" width="72" height="72">
+    <h2 id="howTitle">ติดตั้ง JobDate ลงหน้าจอ</h2>
+    <p id="howText"></p>
     <ol id="howSteps"></ol>
-    <button type="button" class="primary close">เข้าใจแล้ว</button>
+    <button type="button" class="primary" id="howGo"></button>
+    <button type="button" class="close" id="howClose">ไว้ทีหลัง</button>
   </dialog>
   <dialog id="ask" aria-labelledby="askText">
     <p id="askText"></p>
@@ -543,6 +552,11 @@ labelTheme();
 /* ---------- ติดตั้งลงหน้าจอ: ปุ่มแสดงเฉพาะตอนที่ยังไม่ได้ติดตั้ง ---------- */
 const INSTALLED_KEY = 'jobdate-installed', isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const UA = navigator.userAgent, isAndroid = /Android/.test(UA);
+const isInApp = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|Twitter|; wv\)/.test(UA);
+// Android ติดตั้งด้วย Chrome, iPhone/iPad ติดตั้งด้วย Safari
+const rightBrowser = isIOS ? /Version\/.*Safari\//.test(UA) && !isInApp && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\//.test(UA)
+  : !isAndroid || (/Chrome\//.test(UA) && !isInApp && !/SamsungBrowser|OPR\/|EdgA|MiuiBrowser|HeyTapBrowser|VivoBrowser|HuaweiBrowser|UCBrowser|YaBrowser/.test(UA));
 let installEvent = null;
 function setInstalled(yes) {
   try { if (yes) localStorage.setItem(INSTALLED_KEY, '1'); else localStorage.removeItem(INSTALLED_KEY); } catch { /* ไม่จำก็ยังใช้ได้ */ }
@@ -552,15 +566,36 @@ let wasInstalled = isApp;
 try { wasInstalled ||= !!localStorage.getItem(INSTALLED_KEY); } catch { /* ถือว่ายังไม่ติดตั้ง */ }
 $('#install').hidden = wasInstalled;
 // เบราว์เซอร์ส่งอีเวนต์นี้เฉพาะตอนที่ยังไม่ได้ติดตั้ง ถ้าเคยถอนแอปออก ปุ่มจึงกลับมาเอง
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (!isApp) setInstalled(false); });
-addEventListener('appinstalled', () => setInstalled(true));
-if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length) setInstalled(true); }).catch(() => {});
-$('#install').onclick = async () => {
-  if (installEvent) { const e = installEvent; installEvent = null; await e.prompt(); return; }
-  $('#howSteps').innerHTML = (isIOS ? ['เปิดหน้านี้ใน Safari', 'กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)', 'เลือก “เพิ่มไปยังหน้าจอโฮม”']
-    : ['เปิดหน้านี้ใน Chrome', 'กดเมนู ⋮ มุมขวาบน', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”']).map(x => `<li>${x}</li>`).join('');
-  $('#how').showModal();
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; if (!isApp) setInstalled(false); if ($('#how').open) drawInstall(); });
+addEventListener('appinstalled', () => { setInstalled(true); $('#how').close(); });
+const checkInstalled = (navigator.getInstalledRelatedApps?.() ?? Promise.resolve([])).then(apps => { if (apps.length) setInstalled(true); }).catch(() => {});
+function drawInstall() {
+  const go = $('#howGo'), show = (text, steps, label) => {
+    $('#howText').textContent = text;
+    $('#howSteps').innerHTML = steps.map(x => `<li>${x}</li>`).join(''); $('#howSteps').hidden = !steps.length;
+    go.textContent = label; go.hidden = !label;
+  };
+  const move = hadData ? '\nงานที่บันทึกในเบราว์เซอร์นี้จะไม่ย้ายไปด้วย' : '';
+  if (!rightBrowser && isIOS) show(`ต้องติดตั้งผ่าน Safari${move}`, ['กดปุ่มด้านล่างเพื่อเปิด Safari', 'ถ้าไม่เปิด ให้เปิด Safari เองแล้ววางลิงก์ (คัดลอกให้แล้ว)'], 'เปิดใน Safari');
+  else if (!rightBrowser) show(`ต้องติดตั้งผ่าน Chrome${move}`, [], 'เปิดใน Chrome');
+  else if (isIOS) show('ทำ 3 ขั้นตอนนี้ใน Safari', ['กดปุ่มแชร์ <b>⬆</b> (ถ้าไม่เห็น ให้กด <b>⋯</b> ก่อน)', 'เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b>', 'กด <b>เพิ่ม</b>'], '');
+  else if (installEvent) show('เปิดใช้จากไอคอนได้ทันที ใช้ได้แม้ไม่มีเน็ต', [], 'ติดตั้ง');
+  else show('ติดตั้งจากเมนูของ Chrome', ['กดเมนู <b>⋮</b> มุมขวาบน', 'เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>'], '');
+}
+$('#howGo').onclick = async () => {
+  if (!rightBrowser && isIOS) { navigator.clipboard?.writeText(APP_URL).catch(() => {}); location.href = APP_URL.replace('https:', 'x-safari-https:'); return; }
+  if (!rightBrowser) { location.href = `${APP_URL.replace('https:', 'intent:')}#Intent;scheme=https;package=com.android.chrome;end`; return; }
+  const e = installEvent; installEvent = null; // ใช้ได้ครั้งเดียว เบราว์เซอร์จะส่งมาใหม่เอง
+  await e.prompt();
+  if ((await e.userChoice)?.outcome === 'accepted') $('#how').close(); else drawInstall();
 };
+$('#install').onclick = () => { if (rightBrowser && installEvent) { $('#howGo').onclick(); return; } drawInstall(); $('#how').showModal(); document.activeElement?.blur(); };
+// คนที่เพิ่งเปิดจากลิงก์ครั้งแรกบนมือถือ: แสดงหน้าติดตั้งให้เลย
+async function welcome() {
+  await checkInstalled;
+  if (hadData || $('#install').hidden || !(isIOS || isAndroid) || document.querySelector('dialog[open]')) return;
+  drawInstall(); $('#how').showModal(); document.activeElement?.blur();
+}
 
 /* ---------- แชร์แอป ---------- */
 // ส่งแค่ลิงก์ แอปแชตจะดึงแท็ก og กับ share-card.png มาแสดงเป็นการ์ดที่แตะเปิดได้
@@ -576,7 +611,9 @@ $('#sendCard').onclick = async () => {
 };
 document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 
-load(); render(); showTab();
+let hadData = true;
+try { hadData = !!(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY)); } catch { /* ถือว่าเคยใช้แล้ว */ }
+load(); render(); showTab(); welcome();
 const query = new URLSearchParams(location.search);
 if (location.search) history.replaceState(null, '', './');
 if (query.has('new')) addJob();
