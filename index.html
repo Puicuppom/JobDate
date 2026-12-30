@@ -13,7 +13,7 @@
   <meta property="og:title" content="JobDate – คำนวณวันเริ่ม–วันเสร็จงาน">
   <meta property="og:description" content="ใส่วันเริ่มและจำนวนวัน แบ่งได้หลายช่วง ใช้ฟรีบนมือถือ">
   <meta property="og:url" content="https://puicuppom.github.io/JobDate/">
-  <meta property="og:image" content="https://puicuppom.github.io/JobDate/share-preview.png">
+  <meta property="og:image" content="https://puicuppom.github.io/JobDate/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -141,10 +141,12 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 #install svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sheet-head .close{width:44px;height:44px;font-size:18px}
 .invite-body{padding:4px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;min-height:0;text-align:center}
-.invite-body img{display:block;width:auto;height:auto;max-width:100%;max-height:56dvh;margin:0 auto;border-radius:20px}
-#inviteLink{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--brand);font-weight:600;text-underline-offset:4px}
+.invite-body img{display:block;width:100%;height:auto}
+.invite-body p{color:var(--muted);font-size:14px;margin:12px 0 14px}
+#inviteLink{display:block;border-radius:20px;overflow:hidden;background:var(--field);color:var(--brand);font-weight:600;text-underline-offset:4px}
+#inviteLink span{display:block;padding:12px}
 .invite-btns{display:grid;grid-template-columns:auto 1fr;gap:8px}
-#sendLink{min-height:52px;border-radius:26px;padding:0 20px;background:var(--from);color:var(--from-ink);font-weight:700}
+#sendImage{min-height:52px;border-radius:26px;padding:0 20px;background:var(--from);color:var(--from-ink);font-weight:700}
 #how{margin:auto;width:calc(100% - 48px);max-width:380px;border-radius:26px;padding:22px 20px 18px}
 #how ol{margin:12px 0 18px;padding-left:22px}
 #how li{padding:4px 0}
@@ -220,9 +222,9 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
   <dialog id="invite" aria-labelledby="inviteTitle">
     <div class="sheet-head"><h2 id="inviteTitle">แชร์แอป</h2><button type="button" class="close" aria-label="ปิด">✕</button></div>
     <div class="invite-body">
-      <img src="invite-card.png" alt="การ์ดเชิญใช้ JobDate พร้อม QR สำหรับสแกนเปิดแอป" width="1080" height="1350" loading="lazy">
-      <a id="inviteLink" target="_blank" rel="noopener">puicuppom.github.io/JobDate</a>
-      <div class="invite-btns"><button type="button" id="sendLink">ส่งลิงก์</button><button type="button" class="primary" id="sendCard">ส่งการ์ดเชิญ</button></div>
+      <a id="inviteLink" target="_blank" rel="noopener" aria-label="เปิดแอป JobDate"><img src="share-card.png" alt="การ์ดเชิญใช้ JobDate พร้อม QR" width="1200" height="630"><span>puicuppom.github.io/JobDate</span></a>
+      <p>ผู้รับสแกน QR หรือแตะที่การ์ดเพื่อเปิดแอปได้เลย</p>
+      <div class="invite-btns"><button type="button" id="sendImage">ส่งเป็นรูป</button><button type="button" class="primary" id="sendCard">ส่งการ์ดเชิญ</button></div>
     </div>
   </dialog>
   <dialog id="how" aria-labelledby="howTitle">
@@ -573,10 +575,11 @@ async function shareApp(data) {
   }
   try { await navigator.clipboard.writeText(`${INVITE}\n${APP_URL}`); $('#invite').close(); toast('คัดลอกลิงก์แล้ว นำไปวางได้เลย'); $('#toast').classList.add('high'); } catch { $('#invite').close(); toast('แชร์ไม่สำเร็จ'); }
 }
-$('#sendLink').onclick = () => shareApp({ text: `${INVITE}\n${APP_URL}` });
-$('#sendCard').onclick = () => {
-  const data = { files: [cardFile], text: `${INVITE}\n${APP_URL}` };
-  return shareApp(cardFile && navigator.canShare?.(data) ? data : { text: data.text });
+// ส่งเป็นลิงก์: แอปแชตดึงรูป share-card.png (แท็ก og) มาแสดงเป็นการ์ดที่แตะเปิดได้ ต่างจากไฟล์รูปที่แตะแล้วไม่เปิดลิงก์
+$('#sendCard').onclick = () => shareApp({ text: `${INVITE}\n${APP_URL}` });
+$('#sendImage').onclick = () => {
+  const data = { files: [cardFile] };
+  return shareApp(cardFile && navigator.canShare?.(data) ? data : { text: `${INVITE}\n${APP_URL}` });
 };
 document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 
