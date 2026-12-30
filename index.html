@@ -21,6 +21,8 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <script>
+    /* เปิดจากแชต LINE: ย้ายไปเบราว์เซอร์จริง เพราะในเบราว์เซอร์ของ LINE ติดตั้งแอปไม่ได้ */
+    if (/\bLine\//.test(navigator.userAgent) && !location.search.includes('openExternalBrowser')) location.replace('?openExternalBrowser=1');
     /* ธีมเฉพาะแอป: ใช้ค่าที่เลือกไว้ ถ้ายังไม่เคยเลือกใช้ตามเครื่อง (อยู่ก่อน CSS เพื่อไม่ให้หน้าจอกะพริบ) */
     const THEME_KEY = 'jobdate-theme', deviceDark = matchMedia('(prefers-color-scheme:dark)');
     let theme = null;
@@ -145,8 +147,7 @@ main{padding:14px 12px 8px;display:grid;gap:12px}
 .invite-body p{color:var(--muted);font-size:14px;margin:12px 0 14px}
 #inviteLink{display:block;border-radius:20px;overflow:hidden;background:var(--field);color:var(--brand);font-weight:600;text-underline-offset:4px}
 #inviteLink span{display:block;padding:12px}
-.invite-btns{display:grid;grid-template-columns:auto 1fr;gap:8px}
-#sendImage{min-height:52px;border-radius:26px;padding:0 20px;background:var(--from);color:var(--from-ink);font-weight:700}
+#sendCard{width:100%}
 #how{margin:auto;width:calc(100% - 48px);max-width:380px;border-radius:26px;padding:22px 20px 18px}
 #how ol{margin:12px 0 18px;padding-left:22px}
 #how li{padding:4px 0}
@@ -224,7 +225,7 @@ h3{font-size:16px;font-weight:700;margin:20px 0 2px}
     <div class="invite-body">
       <a id="inviteLink" target="_blank" rel="noopener" aria-label="เปิดแอป JobDate"><img src="share-card.png" alt="การ์ดเชิญใช้ JobDate พร้อม QR" width="1200" height="630"><span>puicuppom.github.io/JobDate</span></a>
       <p>ผู้รับสแกน QR หรือแตะที่การ์ดเพื่อเปิดแอปได้เลย</p>
-      <div class="invite-btns"><button type="button" id="sendImage">ส่งเป็นรูป</button><button type="button" class="primary" id="sendCard">ส่งการ์ดเชิญ</button></div>
+      <button type="button" class="primary" id="sendCard">ส่งการ์ดเชิญ</button>
     </div>
   </dialog>
   <dialog id="how" aria-labelledby="howTitle">
@@ -559,27 +560,16 @@ $('#install').onclick = async () => {
 };
 
 /* ---------- แชร์แอป ---------- */
-// openExternalBrowser=1 ทำให้ LINE เปิดในเบราว์เซอร์จริง ผู้รับจึงติดตั้งแอปได้ (QR ในการ์ดใช้ลิงก์เดียวกัน)
-const APP_URL = 'https://puicuppom.github.io/JobDate/?openExternalBrowser=1';
-const INVITE = 'ชวนมาใช้ JobDate แอปคำนวณวันเริ่ม–วันเสร็จงาน';
-let cardFile = null;
+// ส่งแค่ลิงก์ แอปแชตจะดึงแท็ก og กับ share-card.png มาแสดงเป็นการ์ดที่แตะเปิดได้
+const APP_URL = 'https://puicuppom.github.io/JobDate/';
 $('#inviteLink').href = APP_URL;
-$('#inviteBtn').onclick = async () => {
-  $('#invite').showModal();
-  // เตรียมไฟล์ไว้ก่อน เพราะเบราว์เซอร์ให้เปิดหน้าแชร์ได้ทันทีหลังแตะเท่านั้น
-  try { cardFile ??= new File([await (await fetch('invite-card.png')).blob()], 'JobDate.png', { type: 'image/png' }); } catch { /* ส่งเป็นลิงก์แทน */ }
-};
-async function shareApp(data) {
+$('#inviteBtn').onclick = () => $('#invite').showModal();
+$('#sendCard').onclick = async () => {
   if (navigator.share) {
-    try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ url: APP_URL }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(`${INVITE}\n${APP_URL}`); $('#invite').close(); toast('คัดลอกลิงก์แล้ว นำไปวางได้เลย'); $('#toast').classList.add('high'); } catch { $('#invite').close(); toast('แชร์ไม่สำเร็จ'); }
-}
-// ส่งเป็นลิงก์: แอปแชตดึงรูป share-card.png (แท็ก og) มาแสดงเป็นการ์ดที่แตะเปิดได้ ต่างจากไฟล์รูปที่แตะแล้วไม่เปิดลิงก์
-$('#sendCard').onclick = () => shareApp({ text: `${INVITE}\n${APP_URL}` });
-$('#sendImage').onclick = () => {
-  const data = { files: [cardFile] };
-  return shareApp(cardFile && navigator.canShare?.(data) ? data : { text: `${INVITE}\n${APP_URL}` });
+  $('#invite').close();
+  try { await navigator.clipboard.writeText(APP_URL); toast('คัดลอกลิงก์แล้ว นำไปวางได้เลย'); $('#toast').classList.add('high'); } catch { toast('แชร์ไม่สำเร็จ'); }
 };
 document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 
