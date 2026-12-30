@@ -1,5 +1,5 @@
 // ออนไลน์: ดึงของใหม่ก่อนเสมอ / เน็ตช้าเกิน 3 วินาทีหรือออฟไลน์: ใช้ของในเครื่อง
-const CACHE = 'jobdate-v20';
+const CACHE = 'jobdate-v21';
 const ASSETS = ['./', 'manifest.json', 'icon.svg', 'app-icon-192.png', 'app-icon-512.png', 'app-icon-maskable-512.png', 'apple-touch-icon.png', 'share-card.png', 'fonts/anuphan-thai.woff2', 'fonts/anuphan-latin.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

@@ -582,19 +582,28 @@ function drawInstall() {
   else if (installEvent) show('เปิดใช้จากไอคอนได้ทันที ใช้ได้แม้ไม่มีเน็ต', [], 'ติดตั้ง');
   else show('ติดตั้งจากเมนูของ Chrome', ['กดเมนู <b>⋮</b> มุมขวาบน', 'เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>'], '');
 }
+const openRightBrowser = () => {
+  location.href = isIOS ? APP_URL.replace('https:', 'x-safari-https:') : `${APP_URL.replace('https:', 'intent:')}#Intent;scheme=https;package=com.android.chrome;end`;
+};
 $('#howGo').onclick = async () => {
-  if (!rightBrowser && isIOS) { navigator.clipboard?.writeText(APP_URL).catch(() => {}); location.href = APP_URL.replace('https:', 'x-safari-https:'); return; }
-  if (!rightBrowser) { location.href = `${APP_URL.replace('https:', 'intent:')}#Intent;scheme=https;package=com.android.chrome;end`; return; }
+  if (!rightBrowser) { if (isIOS) navigator.clipboard?.writeText(APP_URL).catch(() => {}); openRightBrowser(); return; }
   const e = installEvent; installEvent = null; // ใช้ได้ครั้งเดียว เบราว์เซอร์จะส่งมาใหม่เอง
   await e.prompt();
   if ((await e.userChoice)?.outcome === 'accepted') $('#how').close(); else drawInstall();
 };
 $('#install').onclick = () => { if (rightBrowser && installEvent) { $('#howGo').onclick(); return; } drawInstall(); $('#how').showModal(); document.activeElement?.blur(); };
 // คนที่เพิ่งเปิดจากลิงก์ครั้งแรกบนมือถือ: แสดงหน้าติดตั้งให้เลย
+// แล้วลองสลับไปเบราว์เซอร์ที่ติดตั้งได้โดยไม่ต้องแตะ ถ้าถูกบล็อกจะไม่มีอะไรเกิดขึ้น ยังกดปุ่มในหน้านี้ได้
+// เว้นเบราว์เซอร์ในแอปบน Android (อาจขึ้นหน้า error) และ iOS ก่อน 17 (ไม่รู้จัก x-safari-https)
 async function welcome() {
   await checkInstalled;
   if (hadData || $('#install').hidden || !(isIOS || isAndroid) || document.querySelector('dialog[open]')) return;
   drawInstall(); $('#how').showModal(); document.activeElement?.blur();
+  const iosVersion = Number(UA.match(/OS (\d+)_/)?.[1] || 0);
+  if (!rightBrowser && (isIOS ? iosVersion >= 17 : !isInApp)) {
+    if (document.readyState !== 'complete') await new Promise(done => addEventListener('load', done, { once: true }));
+    setTimeout(openRightBrowser, 300); // รอหน้าโหลดเสร็จก่อน ไม่ให้การสลับไปตัดการโหลด
+  }
 }
 
 /* ---------- แชร์แอป ---------- */
